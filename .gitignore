@@ -1,0 +1,7 @@
+.env
+node_modules/
+cloudflared.exe
+data/progress.json
+data/progress.json.tmp
+data/custom.json
+data/custom.json.tmp

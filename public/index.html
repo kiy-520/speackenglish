@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>英语口语练习</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232f6f5e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-state="idle">
+  <main class="app">
+    <header class="header">
+      <h1>英语口语练习</h1>
+      <nav class="tabs" aria-label="功能切换">
+        <button class="tab active" data-tab="today" type="button">今日计划</button>
+        <button class="tab" data-tab="route" type="button">学习路线</button>
+        <button class="tab" data-tab="library" type="button">句型库</button>
+        <button class="tab" data-tab="chat" type="button">自由对话</button>
+      </nav>
+    </header>
+
+    <section id="page-today" class="page active">
+      <div class="stats">
+        <div class="stat-card"><span id="stat-streak" class="stat-value">0</span><span class="stat-label">连续天数</span></div>
+        <div class="stat-card"><span id="stat-today" class="stat-value">0</span><span class="stat-label">今日开口</span></div>
+        <div class="stat-card"><span id="stat-learning" class="stat-value">0</span><span class="stat-label">学习中</span></div>
+        <div class="stat-card"><span id="stat-mastered" class="stat-value">0</span><span class="stat-label">已掌握</span></div>
+      </div>
+
+      <div id="route-banner" class="route-banner" hidden>
+        <div class="route-banner-text">
+          <span id="route-banner-week" class="route-banner-week"></span>
+          <span id="route-banner-goal" class="route-banner-goal"></span>
+        </div>
+        <button id="route-jump" class="ghost-btn small" type="button">查看学习路线 →</button>
+      </div>
+
+      <div class="today-body">
+        <div class="today-section">
+          <h2>今日复习 <span id="due-count" class="count"></span></h2>
+          <div id="due-list" class="phrase-list"></div>
+        </div>
+        <div class="today-section">
+          <h2>今日新学 <span id="new-count" class="count"></span></h2>
+          <div id="new-list" class="phrase-list"></div>
+          <button id="more-new" class="ghost-btn today-more-btn" type="button" hidden>再来 5 句新句</button>
+        </div>
+        <div class="today-section">
+          <h2>错句本 <span id="mistakes-count" class="count"></span></h2>
+          <div id="mistakes-list" class="phrase-list"></div>
+          <button id="practice-mistakes" class="ghost-btn mistakes-btn" type="button" hidden>练错句本</button>
+        </div>
+        <div class="today-section">
+          <h2>发音纠正 <span id="weak-count" class="count"></span></h2>
+          <div id="weak-list" class="weak-list"></div>
+        </div>
+        <div id="today-empty" class="today-empty" hidden>今天没有要练的句子。可以去「句型库」自由复习，或明天再来。</div>
+        <button id="start-practice" class="primary-btn" type="button">开始今日练习</button>
+        <button id="practice-one" class="ghost-btn today-one-btn" type="button">只练 1 句</button>
+      </div>
+
+      <div class="backup-row">
+        <button id="export-progress" class="ghost-btn" type="button">导出进度</button>
+        <label class="ghost-btn file-label" for="import-progress">导入恢复</label>
+        <input id="import-progress" type="file" accept="application/json,.json" hidden />
+        <span id="backup-msg" class="backup-msg"></span>
+      </div>
+    </section>
+
+    <section id="page-route" class="page">
+      <div id="route-hero" class="route-hero"></div>
+      <details class="route-method">
+        <summary>这条路线为什么有效？</summary>
+        <ul>
+          <li><b>高频优先</b>：先学最常用的生存句和万能句式，一句顶十句，马上能用。</li>
+          <li><b>影子跟读</b>：听示范 → 立即跟读 → 按覆盖率即时打分，漏词当场标出，符合刻意练习的「即时反馈」。</li>
+          <li><b>间隔复习</b>：过关的句子按 1 / 3 / 7 / 14 / 30 天自动安排，正好打遗忘曲线的七寸。</li>
+          <li><b>输出驱动</b>：每个阶段配一个真实口语任务，用自由对话把句子说出来，「用得出」才算学会。</li>
+          <li><b>过关再进阶</b>：本周句子全部 ≥75 分再进入下一阶段。不怕慢，就怕断。</li>
+        </ul>
+      </details>
+      <div id="route-list" class="route-list"></div>
+      <p class="route-rhythm">建议节奏：每周 3–5 次、每次约 10 分钟 —— 先清到期复习，再学 3–5 句新句，最后用本周句子聊 2–3 轮。</p>
+    </section>
+
+    <section id="page-library" class="page">
+      <div class="lib-controls">
+        <div class="lib-import">
+          <button id="import-open" class="ghost-btn" type="button">＋ 导入英文内容</button>
+          <span class="lib-import-hint">直接粘贴文本，或选 txt / md / pdf / docx 文件</span>
+        </div>
+        <input id="lib-search" class="lib-search" type="search" placeholder="搜索句子、场景或知识点…" />
+        <div id="lib-filters" class="lib-filters">
+          <button class="filter-chip active" data-filter="all" type="button">全部</button>
+          <button class="filter-chip" data-filter="daily" type="button">日常</button>
+          <button class="filter-chip" data-filter="workplace" type="button">职场</button>
+          <button class="filter-chip" data-filter="custom" type="button">导入</button>
+          <button class="filter-chip" data-filter="new" type="button">未学</button>
+          <button class="filter-chip" data-filter="learning" type="button">学习中</button>
+          <button class="filter-chip" data-filter="mastered" type="button">已掌握</button>
+        </div>
+      </div>
+      <div id="lib-list" class="lib-list"></div>
+    </section>
+
+    <section id="page-chat" class="page chat-page">
+      <section id="chat" class="chat" aria-live="polite"></section>
+      <footer class="footer">
+        <div id="live" class="live"></div>
+        <button id="mic" class="mic" type="button">
+          <svg class="icon icon-mic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <path d="M12 18v3"></path>
+          </svg>
+          <svg class="icon icon-stop" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <rect x="7" y="7" width="10" height="10" rx="2"></rect>
+          </svg>
+          <span id="mic-label">自动对话</span>
+        </button>
+        <form id="chat-form" class="chat-form" autocomplete="off">
+          <input id="chat-input" class="chat-input" type="text" maxlength="500" placeholder="也可以打字输入英文，按回车发送…" aria-label="打字输入英文" />
+          <button id="chat-send" class="ghost-btn small" type="submit">发送</button>
+          <button id="chat-new" class="ghost-btn small" type="button">新对话</button>
+        </form>
+        <p id="hint" class="hint">免按键模式：直接说话，说完停顿超过 4 秒会自动发送；AI 朗读结束后自动继续听。</p>
+      </footer>
+    </section>
+  </main>
+
+  <div id="practice" class="practice" hidden>
+    <div class="practice-card" role="dialog" aria-modal="true">
+      <div class="practice-top">
+        <span id="practice-progress" class="practice-progress"></span>
+        <button id="practice-close" class="practice-close" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div id="practice-body">
+        <p id="practice-scene" class="practice-scene"></p>
+        <div id="practice-cue" class="practice-cue" hidden></div>
+        <p id="practice-en" class="phrase-en" title="双击单词可以查词"></p>
+        <p id="practice-zh" class="phrase-zh"></p>
+
+        <div class="practice-actions">
+          <button id="practice-play" class="ghost-btn" type="button">听示范</button>
+          <button id="practice-record" class="primary-btn small" type="button">跟读</button>
+        </div>
+
+        <div id="practice-speed" class="practice-speed" role="group" aria-label="播放语速">
+          <span class="practice-speed-label">语速</span>
+          <button class="filter-chip speed-chip" data-rate="0.6" type="button">0.6×</button>
+          <button class="filter-chip speed-chip" data-rate="0.8" type="button">0.8×</button>
+          <button class="filter-chip speed-chip active" data-rate="1" type="button">1×</button>
+        </div>
+
+        <p id="practice-heard" class="practice-heard" aria-live="polite"></p>
+        <div id="practice-diff" class="practice-diff"></div>
+        <div id="practice-score" class="practice-score" hidden></div>
+        <div id="practice-pron" class="practice-pron" hidden></div>
+        <div id="practice-playback" class="practice-playback" hidden>
+          <span class="practice-playback-label">我的录音（只保存在本机，切到别的句子也会保留，最多留最近 12 句）</span>
+          <audio id="practice-audio" controls preload="metadata"></audio>
+          <a id="practice-download" class="ghost-btn small practice-download" download hidden>下载录音</a>
+        </div>
+        <div id="practice-knowledge" class="practice-knowledge" hidden></div>
+        <div id="practice-output" class="practice-output" hidden></div>
+        <div id="practice-quiz" class="practice-quiz" hidden></div>
+
+        <div class="practice-nav">
+          <button id="practice-retry" class="ghost-btn" type="button" hidden>再读一次</button>
+          <button id="practice-skip" class="ghost-btn" type="button" hidden>跳过</button>
+          <button id="practice-next" class="primary-btn" type="button" hidden>下一句 →</button>
+        </div>
+      </div>
+
+      <div id="practice-done" class="practice-done" hidden>
+        <h2>练习完成</h2>
+        <p id="practice-summary" class="practice-summary"></p>
+        <button id="practice-finish" class="primary-btn" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="import" class="practice" hidden>
+    <div class="practice-card" role="dialog" aria-modal="true">
+      <div class="practice-top">
+        <span class="practice-progress">导入英文内容</span>
+        <button id="import-close" class="practice-close" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div id="import-step1">
+        <p class="import-tip">把英文内容直接粘贴到下面，或选择一个文档（.txt / .md / .pdf / .docx）。系统会自动拆成句子，你挑想学的句子做成学习卡片：中文翻译 + 知识点，可跟读、可复习。</p>
+        <textarea id="import-paste" class="import-paste" placeholder="直接输入或粘贴英文内容，例如一段文章、几句话、会议纪要…"></textarea>
+        <div class="import-file-row">
+          <label class="ghost-btn small file-label" for="import-file">或选择文件</label>
+          <input id="import-file" type="file" accept=".txt,.md,.markdown,.pdf,.docx,text/plain,application/pdf" hidden />
+          <span id="import-filename" class="import-filename"></span>
+        </div>
+        <div class="practice-nav">
+          <button id="import-extract" class="primary-btn" type="button">提取句子</button>
+        </div>
+        <p id="import-msg" class="import-msg"></p>
+      </div>
+
+      <div id="import-step2" hidden>
+        <p class="import-tip">共提取 <b id="import-total">0</b> 句。勾选要学习的句子（每次最多 20 句）：</p>
+        <div id="import-list" class="import-list"></div>
+        <label class="import-ai-label">
+          <input id="import-use-ai" type="checkbox" checked />
+          <span>用 AI 生成中文翻译和知识点（推荐，约 0.01 元 / 10 句）</span>
+        </label>
+        <div class="practice-nav">
+          <button id="import-back" class="ghost-btn" type="button">返回</button>
+          <button id="import-generate" class="primary-btn" type="button">生成学习卡片（0）</button>
+        </div>
+        <p id="import-msg2" class="import-msg"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="edit" class="practice" hidden>
+    <div class="practice-card edit-card" role="dialog" aria-modal="true">
+      <div class="practice-top">
+        <span class="practice-progress">编辑学习卡片</span>
+        <button id="edit-close" class="practice-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <label class="edit-field"><span>英文句子</span><input id="edit-en" type="text" maxlength="500" /></label>
+      <label class="edit-field"><span>中文翻译</span><input id="edit-zh" type="text" maxlength="500" /></label>
+      <label class="edit-field"><span>场景（可选）</span><input id="edit-scene" type="text" maxlength="60" /></label>
+      <div class="practice-nav">
+        <button id="edit-cancel" class="ghost-btn" type="button">取消</button>
+        <button id="edit-save" class="primary-btn small" type="button">保存</button>
+      </div>
+      <p id="edit-msg" class="import-msg"></p>
+    </div>
+  </div>
+
+  <div id="word-pop" class="practice word-pop" hidden>
+    <div class="practice-card word-pop-card" role="dialog" aria-modal="true" aria-labelledby="word-pop-word">
+      <div class="practice-top">
+        <span class="practice-progress">查单词</span>
+        <button id="word-pop-close" class="practice-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="word-pop-word" class="word-pop-word" lang="en"></div>
+      <div id="word-pop-phonetic" class="word-pop-phonetic" lang="en" hidden></div>
+      <div class="word-pop-actions">
+        <button id="word-pop-speak" class="ghost-btn small" type="button">美式发音</button>
+        <button id="word-pop-speak-uk" class="ghost-btn small" type="button">英式发音</button>
+      </div>
+      <p class="word-pop-tip">释义与发音来自有道、必应和牛津词典，都查不到时会用 AI 翻译兜底（仅供参考）：</p>
+      <div id="word-pop-status" class="word-pop-status" aria-live="polite" hidden></div>
+      <div id="word-pop-dict" class="word-pop-dict"></div>
+      <div id="word-pop-links" class="word-pop-links"></div>
+      <p class="word-pop-note">双击句子里的英文单词随时查词；单词、短语和例句旁的「听」可播放标准发音。</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="vendor/pdfjs/pdf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
