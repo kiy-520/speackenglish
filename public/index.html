@@ -99,6 +99,13 @@
           <button class="filter-chip" data-filter="learning" type="button">学习中</button>
           <button class="filter-chip" data-filter="mastered" type="button">已掌握</button>
         </div>
+        <div id="lib-article-bar" class="lib-article-bar" hidden>
+          <label class="lib-article-label" for="lib-article">文章标题</label>
+          <select id="lib-article" class="lib-article-select" aria-label="按文章标题选择"></select>
+          <button id="lib-article-practice" class="primary-btn small lib-article-practice" type="button" hidden>连续练习本篇</button>
+          <button id="lib-article-rename" class="ghost-btn small lib-article-rename" type="button" hidden>修改标题</button>
+          <button id="lib-article-delete" class="ghost-btn small lib-article-delete" type="button" hidden>删除本篇</button>
+        </div>
       </div>
       <div id="lib-list" class="lib-list"></div>
     </section>
@@ -189,7 +196,10 @@
       </div>
 
       <div id="import-step1">
-        <p class="import-tip">把英文内容直接粘贴到下面，或选择一个文档（.txt / .md / .pdf / .docx）。系统会自动拆成句子，你挑想学的句子做成学习卡片：中文翻译 + 知识点，可跟读、可复习。</p>
+        <p class="import-tip">先给文章起个标题，再把英文内容直接粘贴到下面，或选择一个文档（.txt / .md / .pdf / .docx）。系统会自动拆成句子，你挑想学的句子做成学习卡片：中文翻译 + 知识点，可跟读、可复习。</p>
+        <label class="import-title-label" for="import-title">文章标题（必填）</label>
+        <input id="import-title" class="import-title" type="text" maxlength="80" list="import-title-list" placeholder="给这篇文章起个标题，例如：春节返乡新闻" autocomplete="off" />
+        <datalist id="import-title-list"></datalist>
         <textarea id="import-paste" class="import-paste" placeholder="直接输入或粘贴英文内容，例如一段文章、几句话、会议纪要…"></textarea>
         <div class="import-file-row">
           <label class="ghost-btn small file-label" for="import-file">或选择文件</label>
@@ -203,6 +213,7 @@
       </div>
 
       <div id="import-step2" hidden>
+        <p class="import-article-name">文章：<b id="import-article-name"></b></p>
         <p class="import-tip">共提取 <b id="import-total">0</b> 句。勾选要学习的句子（每次最多 20 句）：</p>
         <div id="import-list" class="import-list"></div>
         <label class="import-ai-label">
@@ -232,6 +243,22 @@
         <button id="edit-save" class="primary-btn small" type="button">保存</button>
       </div>
       <p id="edit-msg" class="import-msg"></p>
+    </div>
+  </div>
+
+  <div id="rename" class="practice" hidden>
+    <div class="practice-card edit-card" role="dialog" aria-modal="true" aria-labelledby="rename-heading">
+      <div class="practice-top">
+        <span id="rename-heading" class="practice-progress">修改文章标题</span>
+        <button id="rename-close" class="practice-close" type="button" aria-label="关闭">×</button>
+      </div>
+      <p id="rename-hint" class="import-tip"></p>
+      <label class="edit-field" for="rename-title"><span>新的文章标题</span><input id="rename-title" type="text" maxlength="80" placeholder="给这篇文章起个标题" autocomplete="off" /></label>
+      <div class="practice-nav">
+        <button id="rename-cancel" class="ghost-btn" type="button">取消</button>
+        <button id="rename-save" class="primary-btn small" type="button">保存</button>
+      </div>
+      <p id="rename-msg" class="import-msg"></p>
     </div>
   </div>
 

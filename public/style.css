@@ -471,6 +471,60 @@ body[data-state="listening"] .mic::after {
   flex-wrap: wrap;
 }
 
+.lib-article-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px solid #eee4d2;
+  border-radius: 12px;
+  background: #fbf7ee;
+}
+
+.lib-article-label {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.lib-article-select {
+  flex: 1 1 220px;
+  min-width: 0;
+  border: 1px solid #ddd5c4;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-family: inherit;
+  padding: 8px 10px;
+  outline: none;
+}
+
+.lib-article-select:focus {
+  border-color: var(--accent);
+}
+
+.lib-article-practice {
+  white-space: nowrap;
+}
+
+.lib-article-delete {
+  white-space: nowrap;
+  color: #a4472f;
+  border-color: #e3c4b6;
+}
+
+.lib-article-delete:hover {
+  color: #a4472f;
+  border-color: #c9694a;
+  background: #fdf1ea;
+}
+
+.lib-article-rename {
+  white-space: nowrap;
+}
+
 .filter-chip {
   border: 1px solid #ddd5c4;
   background: transparent;
@@ -1288,6 +1342,40 @@ body[data-state="listening"] .mic::after {
 
 .import-paste:focus {
   border-color: var(--accent);
+}
+
+.import-title-label {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.import-title {
+  width: 100%;
+  border: 1px solid #ddd5c4;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--ink);
+  font-size: 14px;
+  font-family: inherit;
+  padding: 10px 14px;
+  outline: none;
+  margin-bottom: 12px;
+}
+
+.import-title:focus {
+  border-color: var(--accent);
+}
+
+.import-article-name {
+  font-size: 13.5px;
+  color: var(--ink);
+  margin: 0 0 6px;
+}
+
+.import-article-name b {
+  color: var(--accent);
 }
 
 .import-list {

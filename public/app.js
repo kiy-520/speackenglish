@@ -634,6 +634,7 @@ const learn = {
   curriculum: null,
   progress: null,
   filter: 'all',
+  article: '',
   search: '',
   rate: loadSavedRate(),
   queue: [],
@@ -646,6 +647,7 @@ let customPhrases = [];
 const importState = {
   fileName: '',
   fileText: '',
+  articleTitle: '',
   sentences: [],
   selected: 0,
   busy: false,
@@ -839,6 +841,30 @@ function addDays(ds, n) {
   return dateStr(d);
 }
 
+function normalizeArticleTitle(raw) {
+  return String(raw || '').replace(/\s+/g, ' ').trim();
+}
+
+function customArticleTitle(phrase) {
+  const title = normalizeArticleTitle(phrase && phrase.articleTitle);
+  if (title) return title;
+  const source = normalizeArticleTitle(phrase && phrase.source);
+  if (source && source !== '粘贴文本') return source;
+  return '未命名文章';
+}
+
+function customArticleGroups() {
+  const map = new Map();
+  customPhrases.forEach((phrase) => {
+    const title = customArticleTitle(phrase);
+    if (!map.has(title)) map.set(title, []);
+    map.get(title).push(phrase);
+  });
+  return Array.from(map.entries())
+    .map(([title, phrases]) => ({ title, phrases }))
+    .sort((a, b) => a.title.localeCompare(b.title, 'zh-CN'));
+}
+
 /* ---------- curriculum helpers ---------- */
 
 function allPhrases() {
@@ -856,7 +882,7 @@ function allPhrases() {
     out.push({
       phrase,
       stage: { id: 'custom', title: '我的导入', kind: 'custom' },
-      unit: { id: 'custom', title: phrase.source || '导入文档' },
+      unit: { id: 'custom', title: customArticleTitle(phrase) },
     });
   });
   return out;
@@ -1285,6 +1311,23 @@ function startPhrasePractice(id) {
   const st = learn.progress.phrases[id];
   const kind = st && st.attempts > 0 ? 'review' : 'learn';
   learn.queue = [buildQueueItem(entry, kind)];
+  openPractice();
+}
+
+function startArticlePractice(title) {
+  const key = normalizeArticleTitle(title);
+  const entries = customPhrases
+    .filter((phrase) => customArticleTitle(phrase) === key)
+    .map((phrase) => ({
+      phrase,
+      stage: { id: 'custom', title: '我的导入', kind: 'custom' },
+      unit: { id: 'custom', title: key },
+    }));
+  if (!entries.length) return;
+  learn.queue = entries.map((entry) => {
+    const st = learn.progress && learn.progress.phrases[entry.phrase.id];
+    return buildQueueItem(entry, st && st.attempts > 0 ? 'review' : 'learn');
+  });
   openPractice();
 }
 
@@ -3329,21 +3372,59 @@ function renderKnowledge(container, phrase) {
 
 /* ---------- library ---------- */
 
+function renderArticleBar() {
+  const bar = byId('lib-article-bar');
+  if (!bar) return;
+  const show = learn.filter === 'custom' && customPhrases.length > 0;
+  bar.hidden = !show;
+  if (!show) return;
+  const select = byId('lib-article');
+  const practiceBtn = byId('lib-article-practice');
+  const groups = customArticleGroups();
+  if (learn.article && !groups.some((g) => g.title === learn.article)) learn.article = '';
+  select.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = '';
+  allOpt.textContent = '全部文章（' + customPhrases.length + ' 句）';
+  select.appendChild(allOpt);
+  groups.forEach((group) => {
+    const opt = document.createElement('option');
+    opt.value = group.title;
+    opt.textContent = group.title + '（' + group.phrases.length + ' 句）';
+    select.appendChild(opt);
+  });
+  select.value = learn.article;
+  const current = groups.find((g) => g.title === learn.article);
+  const renameBtn = byId('lib-article-rename');
+  const deleteBtn = byId('lib-article-delete');
+  practiceBtn.hidden = !current;
+  renameBtn.hidden = !current;
+  deleteBtn.hidden = !current;
+  if (current) {
+    practiceBtn.textContent = '连续练习本篇（' + current.phrases.length + ' 句）';
+    practiceBtn.title = '按顺序连续练习《' + current.title + '》的 ' + current.phrases.length + ' 句';
+    renameBtn.title = '修改《' + current.title + '》的标题';
+    deleteBtn.title = '删除《' + current.title + '》的 ' + current.phrases.length + ' 句';
+  }
+}
+
 function renderLibrary() {
   if (!learn.progress || !learn.curriculum) return;
+  renderArticleBar();
   const list = byId('lib-list');
   const keyword = learn.search.trim().toLowerCase();
 
   const items = allPhrases().filter(({ phrase, stage, unit }) => {
     if (learn.filter === 'custom') {
       if (stage.kind !== 'custom') return false;
+      if (learn.article && customArticleTitle(phrase) !== learn.article) return false;
     } else if (learn.filter === 'daily' || learn.filter === 'workplace') {
       if (stage.kind !== learn.filter) return false;
     } else if (learn.filter !== 'all' && statusOf(phrase.id) !== learn.filter) {
       return false;
     }
     if (!keyword) return true;
-    const hay = [phrase.en, phrase.zh, phrase.scene, phrase.source, unit.title, stage.title]
+    const hay = [phrase.en, phrase.zh, phrase.scene, phrase.source, phrase.articleTitle, unit.title, stage.title]
       .concat((phrase.knowledge || []).flatMap((k) => [k.title, k.explain, k.example, k.exampleZh]))
       .join(' ')
       .toLowerCase();
@@ -3471,12 +3552,26 @@ const ANALYZE_BATCH = 8;
 function openImport() {
   importState.fileName = '';
   importState.fileText = '';
+  importState.articleTitle = '';
   importState.sentences = [];
   importState.selected = 0;
   byId('import-step1').hidden = false;
   byId('import-step2').hidden = true;
   byId('import-filename').textContent = '';
   byId('import-paste').value = '';
+  byId('import-title').value = '';
+  byId('import-article-name').textContent = '';
+  const titleList = byId('import-title-list');
+  if (titleList) {
+    titleList.innerHTML = '';
+    customArticleGroups().forEach((group) => {
+      if (group.title === '未命名文章') return;
+      const opt = document.createElement('option');
+      opt.value = group.title;
+      opt.label = group.phrases.length + ' 句';
+      titleList.appendChild(opt);
+    });
+  }
   byId('import-msg').textContent = '';
   byId('import-msg').className = 'import-msg';
   byId('import-msg2').textContent = '';
@@ -3597,6 +3692,14 @@ function splitSentences(text) {
 }
 
 function handleExtract() {
+  const title = normalizeArticleTitle(byId('import-title').value);
+  if (!title) {
+    setImportMsg('import-msg', '请先给这篇文章起个标题（例如：春节返乡新闻）。', true);
+    byId('import-title').focus();
+    return;
+  }
+  importState.articleTitle = title;
+  byId('import-title').value = title;
   const pasted = byId('import-paste').value.trim();
   let text = '';
   if (pasted) {
@@ -3615,6 +3718,7 @@ function handleExtract() {
     return;
   }
   importState.sentences = sentences;
+  byId('import-article-name').textContent = title;
   setImportMsg('import-msg', '');
   renderImportList();
   byId('import-step1').hidden = true;
@@ -3703,6 +3807,7 @@ async function handleGenerate() {
     }
     const stamp = Date.now().toString(36);
     const source = importState.fileName || '粘贴文本';
+    const articleTitle = normalizeArticleTitle(importState.articleTitle) || normalizeArticleTitle(byId('import-title').value) || '未命名文章';
     const existing = new Set(customPhrases.map((p) => normalizeSentenceKey(p.en)));
     let added = 0;
     let skipped = 0;
@@ -3722,6 +3827,7 @@ async function handleGenerate() {
         scene: String((it && it.scene) || '').trim(),
         knowledge: it && Array.isArray(it.knowledge) ? it.knowledge : [],
         source,
+        articleTitle,
         createdAt: new Date().toISOString(),
       });
       added += 1;
@@ -3735,9 +3841,10 @@ async function handleGenerate() {
     byId('import').hidden = true;
     showTab('library');
     learn.filter = 'custom';
+    learn.article = articleTitle;
     Array.from(byId('lib-filters').children).forEach((c) => c.classList.toggle('active', c.dataset.filter === 'custom'));
     renderLibrary();
-    toast('已导入 ' + added + ' 句' + (skipped ? '，跳过 ' + skipped + ' 句已导入过的' : '') + '，可在「导入」分类查看');
+    toast('已导入 ' + added + ' 句到《' + articleTitle + '》' + (skipped ? '，跳过 ' + skipped + ' 句已导入过的' : '') + '，可点「连续练习本篇」');
   } catch (err) {
     setImportMsg('import-msg2', '生成失败：' + err.message, true);
   } finally {
@@ -3855,6 +3962,120 @@ async function deleteCustomPhrase(id) {
   }
   renderLibrary();
   toast('已删除');
+}
+
+async function deleteArticle(title) {
+  const key = normalizeArticleTitle(title);
+  const targets = customPhrases.filter((p) => customArticleTitle(p) === key);
+  if (!targets.length) return;
+  const label = '《' + key + '》的 ' + targets.length + ' 张学习卡片';
+  const ok = window.confirm('删除' + label + '？这些句子的练习记录也会一并清除，删除后无法恢复。');
+  if (!ok) return;
+  const ids = new Set(targets.map((p) => p.id));
+  const backup = customPhrases;
+  customPhrases = customPhrases.filter((p) => !ids.has(p.id));
+  try {
+    await saveCustom();
+  } catch (err) {
+    customPhrases = backup;
+    toast('删除失败：' + err.message);
+    return;
+  }
+  let cleared = false;
+  if (learn.progress && learn.progress.phrases) {
+    ids.forEach((id) => {
+      if (learn.progress.phrases[id]) {
+        delete learn.progress.phrases[id];
+        cleared = true;
+      }
+    });
+  }
+  if (cleared) saveProgress();
+  learn.article = '';
+  renderToday();
+  renderLibrary();
+  toast('已删除' + label);
+}
+
+let renamingArticle = null;
+
+function setRenameMsg(text, isError) {
+  const el = byId('rename-msg');
+  el.textContent = text || '';
+  el.className = 'import-msg' + (isError ? ' error' : '');
+}
+
+function openRenameArticle(title) {
+  const key = normalizeArticleTitle(title);
+  const group = customArticleGroups().find((g) => g.title === key);
+  if (!group) return;
+  renamingArticle = key;
+  byId('rename-title').value = key;
+  byId('rename-hint').textContent =
+    '会把这篇文章的 ' + group.phrases.length + ' 句卡片一起改到新标题下，练习进度不受影响。';
+  setRenameMsg('');
+  byId('rename').hidden = false;
+  const input = byId('rename-title');
+  input.focus();
+  input.select();
+}
+
+function closeRenameArticle() {
+  renamingArticle = null;
+  byId('rename').hidden = true;
+  setRenameMsg('');
+}
+
+async function saveRenameArticle() {
+  if (!renamingArticle) return;
+  const oldTitle = renamingArticle;
+  const newTitle = normalizeArticleTitle(byId('rename-title').value);
+  if (!newTitle) {
+    setRenameMsg('文章标题不能为空。', true);
+    byId('rename-title').focus();
+    return;
+  }
+  if (newTitle === oldTitle) {
+    closeRenameArticle();
+    return;
+  }
+  if (newTitle === '未命名文章') {
+    setRenameMsg('“未命名文章”是旧卡片的默认分组名，请换一个标题。', true);
+    return;
+  }
+  const targets = customPhrases.filter((p) => customArticleTitle(p) === oldTitle);
+  if (!targets.length) {
+    closeRenameArticle();
+    return;
+  }
+  if (customArticleGroups().some((g) => g.title === newTitle)) {
+    setRenameMsg('已经有同名的文章《' + newTitle + '》了，请换一个标题。', true);
+    return;
+  }
+  const btn = byId('rename-save');
+  btn.disabled = true;
+  const previous = targets.map((p) => ({
+    phrase: p,
+    hadTitle: Object.prototype.hasOwnProperty.call(p, 'articleTitle'),
+    title: p.articleTitle,
+  }));
+  try {
+    targets.forEach((p) => { p.articleTitle = newTitle; });
+    await saveCustom();
+  } catch (err) {
+    previous.forEach(({ phrase, hadTitle, title }) => {
+      if (hadTitle) phrase.articleTitle = title;
+      else delete phrase.articleTitle;
+    });
+    btn.disabled = false;
+    setRenameMsg('保存失败：' + err.message, true);
+    return;
+  }
+  btn.disabled = false;
+  closeRenameArticle();
+  learn.article = newTitle;
+  renderLibrary();
+  toast('已改名为《' + newTitle + '》');
 }
 
 /* ---------- backup ---------- */
@@ -3980,6 +4201,7 @@ function bindLearnEvents() {
     if (e.key !== 'Escape') return;
     if (!byId('word-pop').hidden) closeWordLookup();
     else if (!byId('edit').hidden) closeEditPhrase();
+    else if (!byId('rename').hidden) closeRenameArticle();
   });
   byId('lib-search').addEventListener('input', (e) => {
     learn.search = e.target.value;
@@ -3989,8 +4211,34 @@ function bindLearnEvents() {
     const btn = e.target.closest('.filter-chip');
     if (!btn) return;
     learn.filter = btn.dataset.filter;
+    learn.article = '';
     Array.from(byId('lib-filters').children).forEach((c) => c.classList.toggle('active', c === btn));
     renderLibrary();
+  });
+  byId('lib-article').addEventListener('change', (e) => {
+    learn.article = e.target.value;
+    renderLibrary();
+  });
+  byId('lib-article-practice').addEventListener('click', () => {
+    startArticlePractice(learn.article);
+  });
+  byId('lib-article-delete').addEventListener('click', () => {
+    deleteArticle(learn.article);
+  });
+  byId('lib-article-rename').addEventListener('click', () => {
+    openRenameArticle(learn.article);
+  });
+  byId('rename-close').addEventListener('click', closeRenameArticle);
+  byId('rename-cancel').addEventListener('click', closeRenameArticle);
+  byId('rename-save').addEventListener('click', saveRenameArticle);
+  byId('rename-title').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saveRenameArticle();
+    }
+  });
+  byId('rename').addEventListener('click', (e) => {
+    if (e.target === byId('rename')) closeRenameArticle();
   });
   byId('export-progress').addEventListener('click', exportProgress);
   byId('import-progress').addEventListener('change', (e) => {
@@ -4008,6 +4256,10 @@ function bindLearnEvents() {
     importState.fileName = file.name;
     importState.fileText = '';
     byId('import-filename').textContent = file.name;
+    const titleInput = byId('import-title');
+    if (!titleInput.value.trim()) {
+      titleInput.value = file.name.replace(/\.[^.]+$/, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    }
     setImportMsg('import-msg', '正在读取…');
     try {
       importState.fileText = await importReadFile(file);
