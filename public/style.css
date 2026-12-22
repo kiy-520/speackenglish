@@ -525,6 +525,15 @@ body[data-state="listening"] .mic::after {
   white-space: nowrap;
 }
 
+.lib-article-regen {
+  white-space: nowrap;
+}
+
+.lib-article-regen:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .filter-chip {
   border: 1px solid #ddd5c4;
   background: transparent;
@@ -616,6 +625,29 @@ body[data-state="listening"] .mic::after {
   margin-bottom: 8px;
 }
 
+.k-level {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  height: fit-content;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #6f7a8a;
+  color: #fff;
+}
+
+.k-level.must {
+  background: #a3432c;
+}
+
+.k-level.key {
+  background: #9a6a16;
+}
+
+.k-level.extra {
+  background: #6f7a8a;
+}
+
 .k-type {
   flex: none;
   font-size: 11px;
@@ -640,6 +672,16 @@ body[data-state="listening"] .mic::after {
 .k-type.usage {
   background: var(--accent-soft);
   color: #35604f;
+}
+
+.k-type.listening {
+  background: #e4eefb;
+  color: #2f5f9e;
+}
+
+.k-type.speaking {
+  background: #f7e6ef;
+  color: #8a3d68;
 }
 
 .k-body {
@@ -1322,6 +1364,101 @@ body[data-state="listening"] .mic::after {
   font-size: 12.5px;
   color: var(--accent);
   word-break: break-all;
+}
+
+.import-modes {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.import-mode {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid #ddd5c4;
+  border-radius: 12px;
+  background: var(--card);
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.import-mode input {
+  flex: none;
+  margin-top: 3px;
+  accent-color: var(--accent);
+}
+
+.import-mode span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.import-mode b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.import-mode small {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.import-mode:has(input:checked) {
+  border-color: var(--accent);
+  background: #f3f8f5;
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.import-mode-tip {
+  margin: -2px 0 10px;
+  font-size: 12.5px;
+}
+
+.lib-course {
+  border: 1px solid #e3dccb;
+  border-radius: 16px;
+  background: #fffcf5;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.lib-course-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.lib-course-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.lib-course-tag {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.lib-course-overview {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+.lib-course-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0 0 8px;
 }
 
 .import-paste {

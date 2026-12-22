@@ -11,6 +11,7 @@ import html
 import io
 import json
 import os
+import posixpath
 import re
 import socket
 import subprocess
@@ -37,6 +38,21 @@ DICT_CACHE_FILE = os.path.join(DATA_DIR, 'dict-cache.json')
 MAX_PROGRESS_BYTES = 300000
 MAX_CUSTOM_BYTES = 800000
 MAX_DOCX_BYTES = 15728640
+MAX_PPTX_BYTES = 15728640
+COURSE_MAX_INPUT_CHARS = 12000
+COURSE_MAX_SENTENCES = 12
+REGEN_MAX_SENTENCES = 60
+KNOWLEDGE_TYPES = ('grammar', 'collocation', 'usage', 'listening', 'speaking')
+KNOWLEDGE_LEVELS = ('must', 'key', 'extra')
+KNOWLEDGE_LEVEL_DEFAULT = 'key'
+KNOWLEDGE_LEVEL_ORDER = {'must': 0, 'key': 1, 'extra': 2}
+KNOWLEDGE_LEVEL_ALIASES = {
+    'must': 'must', 'must-know': 'must', 'must know': 'must', 'core': 'must', 'essential': 'must',
+    'basic': 'must', '必会': 'must', '核心': 'must', '基础': 'must',
+    'key': 'key', 'important': 'key', 'major': 'key', '重点': 'key', '重要': 'key',
+    'extra': 'extra', 'extension': 'extra', 'extended': 'extra', 'optional': 'extra', 'advanced': 'extra',
+    '拓展': 'extra', '扩展': 'extra', '了解': 'extra', '拔高': 'extra',
+}
 MAX_MESSAGES = 20
 MAX_MESSAGE_CHARS = 2000
 
@@ -51,11 +67,42 @@ NO_KEY_MESSAGE = (
 )
 
 ANALYZE_PROMPT = '''You are an English-learning card generator for a Chinese learner who can read English but struggles to speak.
+Style: make knowledge points as rigorous and accurate as Teacher Aili (艾力老师) — exact rules, precise wording, common mistakes and confusable expressions; coach listening and speaking like Teacher Sun Zhili (孙志立老师) — 连读、弱读、失去爆破、重音与节奏、语调、意群停顿、口型舌位、影子跟读.
 Input: a JSON array of English sentences.
 Output: ONLY a JSON array, same order, one object per sentence:
-{"en":"<original sentence, unchanged>","zh":"<natural Chinese translation>","scene":"<4-10 Chinese characters, scenario label>","knowledge":[{"type":"grammar"|"collocation"|"usage","title":"<short Chinese title>","explain":"<1-2 short beginner-friendly Chinese sentences>","example":"<one short simple English example sentence using the pattern, max 15 words, different from the original>","exampleZh":"<natural Chinese translation of the example sentence>"}]}
-Rules: 1 to 3 knowledge items per sentence; focus on grammar patterns, fixed collocations and usage notes useful to a Chinese speaker; every knowledge item must include its own example sentence and its Chinese translation; no markdown, no code fences, no extra text.
+{"en":"<original sentence, unchanged>","zh":"<natural Chinese translation>","scene":"<4-10 Chinese characters, scenario label>","knowledge":[{"type":"grammar"|"collocation"|"usage"|"listening"|"speaking","level":"must"|"key"|"extra","title":"<short Chinese title>","explain":"<1-2 short beginner-friendly Chinese sentences>","example":"<one short simple English example sentence using the pattern, max 15 words, different from the original>","exampleZh":"<natural Chinese translation of the example sentence>"}]}
+Rules: 2 to 3 knowledge items per sentence: at least one grammar/collocation/usage item (Aili-style, accurate and practical) and at least one listening or speaking item (Sun-style, tied to the actual words in the sentence); grade each item with level: must = 必会（最核心、必须完全掌握）, key = 重点（重要、高频）, extra = 拓展（了解即可）; every knowledge item must include its own example sentence and its Chinese translation; no markdown, no code fences, no extra text.
 '''
+
+COURSE_PROMPT = '''You are a master English course designer for a Chinese adult learner who can read English but wants stronger listening and speaking. Turn the supplied learning material (an English article, English courseware, or a teaching PPT) into one micro-lesson.
+Use two master teachers' strengths at the same time:
+1) Knowledge points with the rigor and accuracy of Teacher Aili (艾力老师): correct and precise rules, exact wording, clear structure, high-yield exam and usage points, common mistakes and easily confused expressions; never vague or invented; explain in plain Chinese.
+2) Listening and speaking coaching with the strengths of Teacher Sun Zhili (孙志立老师): train the ear and the mouth — 连读、弱读、失去爆破、重音与节奏、语调、意群停顿、口型舌位、影子跟读步骤; teach practical spoken expressions.
+Input JSON: {"title":"<lesson title>","material":"<extracted text, maybe truncated>","truncated":true|false}
+Output ONLY one JSON object, no markdown, no code fences, no extra text:
+{"overview":"<2-3 Chinese sentences: what this material teaches and how to study it>","knowledgePoints":[{"type":"grammar"|"collocation"|"usage"|"listening"|"speaking","level":"must"|"key"|"extra","title":"<short Chinese title>","explain":"<1-2 precise Chinese sentences>","example":"<short natural English example, max 16 words>","exampleZh":"<its Chinese translation>"}],"sentences":[{"en":"<practice sentence>","zh":"<natural Chinese translation>","scene":"<4-10 Chinese characters>","knowledge":[{"type":"grammar"|"collocation"|"usage"|"listening"|"speaking","level":"must"|"key"|"extra","title":"<short Chinese title>","explain":"<1-2 precise Chinese sentences>","example":"<short natural English example, max 16 words>","exampleZh":"<its Chinese translation>"}]}]}
+Rules:
+- knowledgePoints: list ALL core knowledge points of the whole material — there is NO upper limit on the number and you must not omit any important point. List every distinct Aili-style point (grammar/collocation/usage) and Sun-style point (listening/speaking) that the material teaches; never repeat yourself and never invent points that the material does not support. Order them by level: all must first, then key, then extra.
+- Grade every knowledge item (both knowledgePoints and each sentence's knowledge) with level: must = 必会（最核心、必须完全掌握）, key = 重点（重要、高频、需要熟练掌握）, extra = 拓展（了解即可）. Reserve must for the few most essential points; most points should be key or extra.
+- sentences: 8 to 12 practice sentences. Prefer complete natural sentences that really appear in the material (keep the original wording; only drop bullets, numbers or slide labels); if the material is a word list, phrase list or slide outline, write natural practice sentences using its key words and patterns. Each en is 6 to 30 words.
+- Each sentence needs 2 to 4 knowledge items: at least one Aili-style item (grammar/collocation/usage) and at least one Sun-style item (listening or speaking). For listening or speaking items, point to the exact words and sound changes or mouth movements in that sentence; no generic advice.
+- Every knowledge item must include an English example sentence (max 16 words) and its Chinese translation exampleZh; examples must be correct, natural and beginner-friendly.
+- Chinese explanations must be concise, accurate and free of vague claims. If truncated is true, focus on the given part.'''
+
+REGEN_PROMPT = '''You are a master English course designer for a Chinese adult learner who can read English but wants stronger listening and speaking. The learner has already imported an article as a mini-course. Refresh its knowledge points from the article's existing practice sentences — keep those sentences unchanged.
+Use two master teachers' strengths at the same time:
+1) Knowledge points with the rigor and accuracy of Teacher Aili (艾力老师): correct and precise rules, exact wording, clear structure, high-yield exam and usage points, common mistakes and easily confused expressions; never vague or invented; explain in plain Chinese.
+2) Listening and speaking coaching with the strengths of Teacher Sun Zhili (孙志立老师): train the ear and the mouth — 连读、弱读、失去爆破、重音与节奏、语调、意群停顿、口型舌位、影子跟读步骤; teach practical spoken expressions.
+Input JSON: {"title":"<article title>","sentences":[{"index":1,"en":"<sentence>","zh":"<Chinese translation>","scene":"<scenario>"},...]}
+Output ONLY one JSON object, no markdown, no code fences, no extra text:
+{"overview":"<2-3 Chinese sentences: what this article teaches and how to study it>","knowledgePoints":[{"type":"grammar"|"collocation"|"usage"|"listening"|"speaking","level":"must"|"key"|"extra","title":"<short Chinese title>","explain":"<1-2 precise Chinese sentences>","example":"<short natural English example, max 16 words>","exampleZh":"<its Chinese translation>"}],"sentences":[{"index":1,"en":"<original sentence, unchanged>","knowledge":[{"type":"grammar"|"collocation"|"usage"|"listening"|"speaking","level":"must"|"key"|"extra","title":"<short Chinese title>","explain":"<1-2 precise Chinese sentences>","example":"<short natural English example, max 16 words>","exampleZh":"<its Chinese translation>"}]}]}
+Rules:
+- knowledgePoints: list ALL core knowledge points of the whole article — there is NO upper limit on the number and you must not omit any important point. List every distinct Aili-style point (grammar/collocation/usage) and Sun-style point (listening/speaking) that these sentences teach; never repeat yourself and never invent points that the sentences do not support. Order them by level: all must first, then key, then extra.
+- Grade every knowledge item (both knowledgePoints and each sentence's knowledge) with level: must = 必会（最核心、必须完全掌握）, key = 重点（重要、高频、需要熟练掌握）, extra = 拓展（了解即可）. Reserve must for the few most essential points; most points should be key or extra.
+- sentences: return one object for EVERY input sentence, keeping the same index and the exact original en. Never add, remove, merge, split or rewrite sentences.
+- Each sentence needs 2 to 4 knowledge items: at least one Aili-style item (grammar/collocation/usage) and at least one Sun-style item (listening or speaking). For listening or speaking items, point to the exact words and sound changes or mouth movements in that sentence; no generic advice.
+- Every knowledge item must include an English example sentence (max 16 words) and its Chinese translation exampleZh; examples must be correct, natural and beginner-friendly.
+- Chinese explanations must be concise, accurate and free of vague claims.'''
 
 COACH_PROMPT = '''You are a supportive English speaking coach for a Chinese beginner who has just studied a model sentence.
 Input JSON: {"target":"<model sentence>","said":"<sentence the learner said>","points":["<pattern names>"]}
@@ -85,7 +132,14 @@ WORD_RE = re.compile(r"^[A-Za-z][A-Za-z'-]{0,47}$")
 _DICT_CACHE = {}
 _DICT_LOCK = threading.Lock()
 _DICT_LOADED = False
-DICT_CACHE_MAX = 200
+DICT_CACHE_MAX = 3000
+DICT_CACHE_TTL_MINUTES = 360
+DICT_UNSTABLE_TTL_MINUTES = 10
+DICT_PREWARM_TTL_MINUTES = 60 * 24 * 90
+DICT_PREWARM_WORKERS = 3
+DICT_TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z'’-]*")
+_PREWARM_LOCK = threading.Lock()
+_PREWARM_STATE = {'running': False, 'pending': False}
 _AUDIO_CACHE = {}
 _AUDIO_LOCK = threading.Lock()
 AUDIO_TEXT_RE = re.compile(r"^[A-Za-z][A-Za-z0-9'’\-\s,.?!;:]{0,199}$")
@@ -233,6 +287,220 @@ def parse_model_output(content):
         suggestion = suggestion.strip() if isinstance(suggestion, str) else ''
         return {'reply': reply, 'translation': translation, 'feedback': feedback, 'suggestion': suggestion}
     return {'reply': text, 'translation': '', 'feedback': '', 'suggestion': ''}
+
+
+def clean_knowledge_items(raw, limit=None, default_level=None):
+    if isinstance(raw, dict):
+        raw = [raw]
+    elif not isinstance(raw, list):
+        raw = []
+    items = []
+    for k in raw:
+        if k is None:
+            continue
+        if not isinstance(k, dict):
+            k = {}
+        k_type = ps_str(k.get('type')).strip().lower()
+        if k_type not in KNOWLEDGE_TYPES:
+            k_type = 'usage'
+        k_title = k.get('title')
+        k_title = re.sub(r'\s+', ' ', k_title).strip() if isinstance(k_title, str) else ''
+        k_explain = k.get('explain')
+        k_explain = re.sub(r'\s+', ' ', k_explain).strip() if isinstance(k_explain, str) else ''
+        if not k_title or not k_explain:
+            continue
+        item = {'type': k_type, 'title': k_title[:100], 'explain': k_explain[:500]}
+        k_level = k.get('level')
+        k_level = KNOWLEDGE_LEVEL_ALIASES.get(k_level.strip().lower(), '') if isinstance(k_level, str) else ''
+        if k_level not in KNOWLEDGE_LEVELS:
+            k_level = default_level if default_level in KNOWLEDGE_LEVELS else ''
+        if k_level:
+            item['level'] = k_level
+        k_example = k.get('example')
+        k_example = k_example.strip() if isinstance(k_example, str) else ''
+        if len(k_example) > 200:
+            k_example = k_example[:200]
+        if k_example:
+            item['example'] = k_example
+            k_example_zh = k.get('exampleZh')
+            k_example_zh = k_example_zh.strip() if isinstance(k_example_zh, str) else ''
+            if len(k_example_zh) > 200:
+                k_example_zh = k_example_zh[:200]
+            if k_example_zh:
+                item['exampleZh'] = k_example_zh
+        items.append(item)
+        if limit is not None and len(items) >= limit:
+            break
+    return items
+
+
+def clean_regenerated_sentences(raw_sentences, inputs):
+    if isinstance(raw_sentences, dict):
+        raw_sentences = [raw_sentences]
+    elif not isinstance(raw_sentences, list):
+        raw_sentences = []
+    keys = [re.sub(r'\s+', ' ', s['en']).strip().lower() for s in inputs]
+    by_key = {}
+    for i, key in enumerate(keys):
+        by_key.setdefault(key, i)
+    results = [[] for _ in inputs]
+    assigned = set()
+    for item in raw_sentences:
+        if not isinstance(item, dict):
+            continue
+        raw_en = item.get('en')
+        en_key = re.sub(r'\s+', ' ', raw_en).strip().lower() if isinstance(raw_en, str) else ''
+        target = by_key.get(en_key) if en_key else None
+        if target is None:
+            idx = item.get('index')
+            if isinstance(idx, bool):
+                idx = None
+            elif isinstance(idx, str) and idx.strip().isdigit():
+                idx = int(idx.strip())
+            elif isinstance(idx, (int, float)):
+                idx = int(idx)
+            if isinstance(idx, int) and 1 <= idx <= len(inputs):
+                target = idx - 1
+        if target is None or target in assigned:
+            continue
+        knowledge = clean_knowledge_items(item.get('knowledge'), 4, KNOWLEDGE_LEVEL_DEFAULT)
+        if knowledge:
+            results[target] = knowledge
+            assigned.add(target)
+    return results
+
+
+def extract_json_dict(content):
+    text = (content or '').strip()
+    if not text:
+        return None
+    candidates = []
+    m = FENCE_RE.search(text)
+    if m:
+        candidates.append(m.group(1).strip())
+    candidates.append(text)
+    start = text.find('{')
+    end = text.rfind('}')
+    if start >= 0 and end > start:
+        candidates.append(text[start:end + 1])
+    for cand in candidates:
+        try:
+            obj = json.loads(cand)
+        except Exception:
+            continue
+        if isinstance(obj, dict):
+            return obj
+    return None
+
+
+def _pptx_xml_text(xml):
+    s = re.sub(r'<a:br\b[^>]*/>', '\n', xml)
+    s = re.sub(r'<a:br\b[^>]*>.*?</a:br>', '\n', s, flags=re.DOTALL)
+    s = s.replace('</a:p>', '\n')
+    s = re.sub(r'<[^>]+>', '', s)
+    s = html.unescape(s).replace('\u00a0', ' ').replace('\v', '\n')
+    lines = []
+    for line in s.splitlines():
+        line = re.sub(r'[ \t]+', ' ', line).strip()
+        if line:
+            lines.append(line)
+    return '\n'.join(lines)
+
+
+def _pptx_notes_text(zf, names, resolve, slide_path):
+    folder, base = slide_path.rsplit('/', 1)
+    rels_name = resolve(folder + '/_rels/' + base + '.rels')
+    if not rels_name:
+        return ''
+    try:
+        rels_xml = zf.read(names[rels_name]).decode('utf-8', 'replace')
+    except Exception:
+        return ''
+    for tag in re.findall(r'<Relationship\b[^>]*>', rels_xml):
+        if 'notesSlide' not in tag:
+            continue
+        m = re.search(r'\bTarget="([^"]+)"', tag)
+        if not m:
+            continue
+        target = m.group(1).replace('\\', '/')
+        path = target.lstrip('/') if target.startswith('/') else posixpath.normpath(folder + '/' + target)
+        actual = resolve(path)
+        if not actual:
+            continue
+        try:
+            text = _pptx_xml_text(zf.read(names[actual]).decode('utf-8', 'replace'))
+        except Exception:
+            continue
+        lines = [ln for ln in text.splitlines() if ln.strip() and not re.match(r'^[\d\s‹#›]+$', ln.strip())]
+        if lines:
+            return '\n'.join(lines)
+    return ''
+
+
+def extract_pptx_text(data):
+    """Extract readable text from a .pptx payload; raises ValueError with a user-facing message."""
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(data))
+    except Exception:
+        raise ValueError('无法读取这个 PPT 文件，请确认它是 .pptx 格式（旧版 .ppt 请先在 PowerPoint / WPS 里另存为 .pptx 或 PDF）。')
+    with zf:
+        names = {}
+        for raw_name in zf.namelist():
+            names.setdefault(raw_name.replace('\\', '/'), raw_name)
+        lower_to_path = {p.lower(): p for p in names}
+        slide_paths = [p for p in names if re.match(r'^ppt/slides/slide\d+\.xml$', p, re.IGNORECASE)]
+        if not slide_paths:
+            raise ValueError('这个文件里没有找到 PPT 幻灯片内容。')
+
+        def resolve(path):
+            return lower_to_path.get(path.lower())
+
+        ordered = []
+        rel_map = {}
+        rels_name = resolve('ppt/_rels/presentation.xml.rels')
+        if rels_name:
+            try:
+                rels_xml = zf.read(names[rels_name]).decode('utf-8', 'replace')
+                for tag in re.findall(r'<Relationship\b[^>]*>', rels_xml):
+                    rid = re.search(r'\bId="([^"]+)"', tag)
+                    target = re.search(r'\bTarget="([^"]+)"', tag)
+                    if rid and target:
+                        rel_map[rid.group(1)] = target.group(1)
+            except Exception:
+                rel_map = {}
+        pres_name = resolve('ppt/presentation.xml')
+        if pres_name and rel_map:
+            try:
+                pres_xml = zf.read(names[pres_name]).decode('utf-8', 'replace')
+                for rid in re.findall(r'<p:sldId\b[^>]*\br:id="([^"]+)"', pres_xml):
+                    target = rel_map.get(rid)
+                    if not target:
+                        continue
+                    target = target.replace('\\', '/')
+                    path = target.lstrip('/') if target.startswith('/') else posixpath.normpath('ppt/' + target)
+                    actual = resolve(path)
+                    if actual and actual.lower().startswith('ppt/slides/slide') and actual not in ordered:
+                        ordered.append(actual)
+            except Exception:
+                ordered = []
+
+        def slide_num(p):
+            m = re.search(r'(\d+)\.xml$', p, re.IGNORECASE)
+            return int(m.group(1)) if m else 0
+
+        ordered.extend(sorted([p for p in slide_paths if p not in ordered], key=slide_num))
+        blocks = []
+        for path in ordered:
+            try:
+                text = _pptx_xml_text(zf.read(names[path]).decode('utf-8', 'replace'))
+            except Exception:
+                text = ''
+            notes = _pptx_notes_text(zf, names, resolve, path)
+            if notes:
+                text = (text + '\n\n' + notes).strip() if text else notes
+            if text and text not in blocks:
+                blocks.append(text)
+    return '\n\n'.join(blocks)
 
 
 # ---------- Dictionary lookups (Youdao + Bing + Oxford) ----------
@@ -805,14 +1073,14 @@ def _save_dict_cache_locked(now):
         pass
 
 
-def get_dictionary_payload(word):
+def get_dictionary_payload(word, allow_ai=True, cache_ttl=None, force_refresh=False):
     key = word.lower()
     now = datetime.now(timezone.utc)
     with _DICT_LOCK:
         _load_dict_cache_locked(now)
         entry = _DICT_CACHE.get(key)
         if entry is not None:
-            if not _dict_entry_expired(entry, now):
+            if not force_refresh and not _dict_entry_expired(entry, now):
                 return entry['data']
             _DICT_CACHE.pop(key, None)
 
@@ -831,7 +1099,7 @@ def get_dictionary_payload(word):
         futures = [pool.submit(run_source, source_id, fn) for source_id, fn in workers]
         sources = [future.result() for future in futures]
 
-    if not any(s.get('ok') for s in sources) and API_KEY:
+    if not any(s.get('ok') for s in sources) and API_KEY and allow_ai:
         try:
             ai_source = ai_dictionary_lookup(key)
         except Exception:
@@ -843,8 +1111,11 @@ def get_dictionary_payload(word):
     if ok_count > 0:
         with _DICT_LOCK:
             _load_dict_cache_locked(now)
-            ai_ok = any(s.get('id') == 'ai' and s.get('ok') for s in sources)
-            ttl = 360 if (ok_count == len(sources) or ai_ok) else 10
+            if cache_ttl is not None:
+                ttl = int(cache_ttl)
+            else:
+                ai_ok = any(s.get('id') == 'ai' and s.get('ok') for s in sources)
+                ttl = DICT_CACHE_TTL_MINUTES if (ok_count == len(sources) or ai_ok) else DICT_UNSTABLE_TTL_MINUTES
             _DICT_CACHE[key] = {'at': now, 'ttl': ttl, 'data': payload}
             if len(_DICT_CACHE) > DICT_CACHE_MAX:
                 oldest = sorted(_DICT_CACHE.items(), key=lambda kv: kv[1]['at'])
@@ -852,6 +1123,119 @@ def get_dictionary_payload(word):
                     _DICT_CACHE.pop(old_key, None)
             _save_dict_cache_locked(now)
     return payload
+
+
+def _read_practice_sentences():
+    sentences = []
+    try:
+        with open(CURRICULUM_FILE, 'r', encoding='utf-8-sig', errors='replace') as f:
+            curriculum = json.load(f)
+    except (OSError, ValueError):
+        curriculum = None
+    stages = curriculum.get('stages') if isinstance(curriculum, dict) else None
+    for stage in stages if isinstance(stages, list) else []:
+        units = stage.get('units') if isinstance(stage, dict) else None
+        for unit in units if isinstance(units, list) else []:
+            phrases = unit.get('phrases') if isinstance(unit, dict) else None
+            for phrase in phrases if isinstance(phrases, list) else []:
+                if isinstance(phrase, dict) and isinstance(phrase.get('en'), str):
+                    sentences.append(phrase['en'])
+    try:
+        with open(CUSTOM_FILE, 'r', encoding='utf-8-sig', errors='replace') as f:
+            custom = json.load(f)
+    except (OSError, ValueError):
+        custom = None
+    phrases = custom.get('phrases') if isinstance(custom, dict) else None
+    for phrase in phrases if isinstance(phrases, list) else []:
+        if isinstance(phrase, dict) and isinstance(phrase.get('en'), str):
+            sentences.append(phrase['en'])
+    return sentences
+
+
+def collect_practice_words():
+    words = []
+    seen = set()
+    for sentence in _read_practice_sentences():
+        for match in DICT_TOKEN_RE.finditer(sentence):
+            word = match.group(0).replace('’', "'").strip("-'").lower()
+            if not word or word in seen or not WORD_RE.match(word):
+                continue
+            seen.add(word)
+            words.append(word)
+    return words
+
+
+def _prewarm_missing_words():
+    words = collect_practice_words()
+    now = datetime.now(timezone.utc)
+    with _DICT_LOCK:
+        _load_dict_cache_locked(now)
+        missing = []
+        for word in words:
+            entry = _DICT_CACHE.get(word)
+            if entry is not None and _dict_entry_expired(entry, now):
+                _DICT_CACHE.pop(word, None)
+                entry = None
+            if entry is None or int(entry.get('ttl') or 0) < DICT_PREWARM_TTL_MINUTES:
+                missing.append(word)
+    return words, missing
+
+
+def _prewarm_fetch_words(missing):
+    fetched = 0
+    chunk_size = DICT_PREWARM_WORKERS * 3
+    with ThreadPoolExecutor(max_workers=DICT_PREWARM_WORKERS) as pool:
+        for start in range(0, len(missing), chunk_size):
+            chunk = missing[start:start + chunk_size]
+            futures = [
+                pool.submit(get_dictionary_payload, word, False, DICT_PREWARM_TTL_MINUTES, True)
+                for word in chunk
+            ]
+            ok_in_chunk = 0
+            for future in futures:
+                try:
+                    payload = future.result()
+                except Exception:
+                    continue
+                sources = payload.get('sources') if isinstance(payload, dict) else None
+                if any(isinstance(s, dict) and s.get('ok') for s in (sources or [])):
+                    ok_in_chunk += 1
+            fetched += ok_in_chunk
+            # Every word failing in a full chunk means the dictionary sites are unreachable; stop instead of retrying hundreds of times.
+            if ok_in_chunk == 0 and len(chunk) >= chunk_size:
+                break
+    return fetched
+
+
+def _dict_prewarm_worker():
+    while True:
+        with _PREWARM_LOCK:
+            _PREWARM_STATE['pending'] = False
+        try:
+            words, missing = _prewarm_missing_words()
+            if missing:
+                print('Dictionary prewarm: caching %d of %d practice words in background...' % (len(missing), len(words)))
+                sys.stdout.flush()
+                fetched = _prewarm_fetch_words(missing)
+                print('Dictionary prewarm: done, %d cached, %d failed.' % (fetched, len(missing) - fetched))
+                sys.stdout.flush()
+        except Exception as e:
+            print('Dictionary prewarm skipped: %s' % e)
+            sys.stdout.flush()
+        with _PREWARM_LOCK:
+            if _PREWARM_STATE['pending']:
+                continue
+            _PREWARM_STATE['running'] = False
+            return
+
+
+def schedule_dict_prewarm():
+    with _PREWARM_LOCK:
+        _PREWARM_STATE['pending'] = True
+        if _PREWARM_STATE['running']:
+            return
+        _PREWARM_STATE['running'] = True
+    threading.Thread(target=_dict_prewarm_worker, name='dict-prewarm', daemon=True).start()
 
 
 # ---------- Standard pronunciation audio (Youdao dictvoice, Bing fallback) ----------
@@ -1079,6 +1463,10 @@ class Handler(BaseHTTPRequestHandler):
             if not pid.strip() or not en.strip():
                 self._send_json(400, {'message': 'Every phrase needs id and en.'})
                 return
+        courses = body.get('courses')
+        if courses is not None and not isinstance(courses, list):
+            self._send_json(400, {'message': 'Invalid courses field.'})
+            return
         text = json_text(body)
         if len(text) > MAX_CUSTOM_BYTES:
             self._send_json(413, {'message': 'Custom phrase data too large.'})
@@ -1089,6 +1477,7 @@ class Handler(BaseHTTPRequestHandler):
             except OSError:
                 self._send_json(500, {'message': 'Could not save custom phrases.'})
                 return
+        schedule_dict_prewarm()
         self._send_json(200, {'ok': True})
 
     def _handle_import_docx(self):
@@ -1140,6 +1529,228 @@ class Handler(BaseHTTPRequestHandler):
             self._send_json(422, {'message': 'No text found in this document.'})
             return
         self._send_json(200, {'ok': True, 'text': text})
+
+    def _handle_import_pptx(self):
+        try:
+            length = int(self.headers.get('Content-Length') or 0)
+        except ValueError:
+            length = 0
+        if length > MAX_PPTX_BYTES:
+            self._send_json(413, {'message': '文件太大（最大 15 MB）。'})
+            return
+        data = self.rfile.read(length) if length > 0 else b''
+        self._body_consumed = True
+        if len(data) > MAX_PPTX_BYTES:
+            self._send_json(413, {'message': '文件太大（最大 15 MB）。'})
+            return
+        if len(data) < 4:
+            self._send_json(400, {'message': '文件是空的。'})
+            return
+        try:
+            text = extract_pptx_text(data)
+        except ValueError as e:
+            self._send_json(400, {'message': str(e)})
+            return
+        if not text.strip():
+            self._send_json(422, {'message': '这个 PPT 里没有找到英文或文字内容。'})
+            return
+        self._send_json(200, {'ok': True, 'text': text})
+
+    def _handle_generate_course(self):
+        if not API_KEY:
+            self._send_json(500, {'code': 'NO_API_KEY', 'message': NO_KEY_MESSAGE})
+            return
+        body = self._read_json_body()
+        if not isinstance(body, dict):
+            body = {}
+        title = re.sub(r'\s+', ' ', ps_str(body.get('title'))).strip()
+        if not title:
+            self._send_json(400, {'message': '请先给导入的内容起个标题。'})
+            return
+        title = title[:80]
+        text = ps_str(body.get('text')).strip()
+        if not text:
+            self._send_json(400, {'message': '没有可用的内容，请先选择文件（文章 / 课件 / PPT）或粘贴文字。'})
+            return
+        material = text[:COURSE_MAX_INPUT_CHARS]
+        payload = {'title': title, 'material': material, 'truncated': len(text) > COURSE_MAX_INPUT_CHARS}
+        messages = [
+            {'role': 'system', 'content': COURSE_PROMPT},
+            {'role': 'user', 'content': json_text(payload)},
+        ]
+        try:
+            content = invoke_llm_raw(messages, 0.35)
+        except LlmError as e:
+            self._send_json(502, {'code': 'UPSTREAM', 'message': 'LLM request failed: %s' % e})
+            return
+        obj = extract_json_dict(content)
+        if obj is None:
+            self._send_json(502, {'message': 'AI 返回的内容无法解析，请重试一次。'})
+            return
+
+        overview = obj.get('overview')
+        overview = re.sub(r'\s+', ' ', overview).strip() if isinstance(overview, str) else ''
+        if len(overview) > 600:
+            overview = overview[:600]
+        knowledge_points = clean_knowledge_items(obj.get('knowledgePoints'), None, KNOWLEDGE_LEVEL_DEFAULT)
+
+        sentences = []
+        seen = set()
+        raw_sentences = obj.get('sentences')
+        if isinstance(raw_sentences, dict):
+            raw_sentences = [raw_sentences]
+        elif not isinstance(raw_sentences, list):
+            raw_sentences = []
+        for s in raw_sentences:
+            if s is None:
+                continue
+            if not isinstance(s, dict):
+                s = {}
+            en = s.get('en')
+            en = re.sub(r'\s+', ' ', en).strip() if isinstance(en, str) else ''
+            if not en or not re.search(r'[A-Za-z]{2}', en):
+                continue
+            if len(en) > 300:
+                en = en[:300].strip()
+            key = en.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            zh = s.get('zh')
+            zh = re.sub(r'\s+', ' ', zh).strip() if isinstance(zh, str) else ''
+            if len(zh) > 300:
+                zh = zh[:300]
+            scene = s.get('scene')
+            scene = re.sub(r'\s+', ' ', scene).strip() if isinstance(scene, str) else ''
+            if len(scene) > 40:
+                scene = scene[:40]
+            sentences.append({
+                'en': en,
+                'zh': zh,
+                'scene': scene,
+                'knowledge': clean_knowledge_items(s.get('knowledge'), 4, KNOWLEDGE_LEVEL_DEFAULT),
+            })
+            if len(sentences) >= COURSE_MAX_SENTENCES:
+                break
+        if not sentences:
+            self._send_json(502, {'message': 'AI 没有生成可用的语句练习，请重试一次。'})
+            return
+
+        if not knowledge_points:
+            seen_k = set()
+            for s in sentences:
+                for k in s['knowledge']:
+                    kk = (k['title'].lower(), k['explain'])
+                    if kk in seen_k:
+                        continue
+                    seen_k.add(kk)
+                    knowledge_points.append(k)
+        knowledge_points.sort(key=lambda k: KNOWLEDGE_LEVEL_ORDER.get(k.get('level'), len(KNOWLEDGE_LEVELS)))
+
+        self._send_json(200, {
+            'title': title,
+            'overview': overview,
+            'knowledgePoints': knowledge_points,
+            'sentences': sentences,
+        })
+
+    def _handle_regenerate_knowledge(self):
+        if not API_KEY:
+            self._send_json(500, {'code': 'NO_API_KEY', 'message': NO_KEY_MESSAGE})
+            return
+        body = self._read_json_body()
+        if not isinstance(body, dict):
+            self._send_json(400, {'message': 'Invalid JSON.'})
+            return
+        title = re.sub(r'\s+', ' ', ps_str(body.get('title'))).strip()
+        if not title:
+            self._send_json(400, {'message': '请先选择要重新生成知识点的文章。'})
+            return
+        title = title[:80]
+        raw_sentences = body.get('sentences')
+        if isinstance(raw_sentences, dict):
+            raw_sentences = [raw_sentences]
+        elif not isinstance(raw_sentences, list):
+            raw_sentences = []
+        inputs = []
+        seen = set()
+        for s in raw_sentences:
+            if not isinstance(s, dict):
+                continue
+            en = re.sub(r'\s+', ' ', ps_str(s.get('en'))).strip()
+            if not en or not re.search(r'[A-Za-z]{2}', en):
+                continue
+            if len(en) > 300:
+                en = en[:300].strip()
+            key = en.lower()
+            if key in seen:
+                continue
+            seen.add(key)
+            zh = s.get('zh')
+            zh = re.sub(r'\s+', ' ', zh).strip() if isinstance(zh, str) else ''
+            if len(zh) > 300:
+                zh = zh[:300]
+            scene = s.get('scene')
+            scene = re.sub(r'\s+', ' ', scene).strip() if isinstance(scene, str) else ''
+            if len(scene) > 40:
+                scene = scene[:40]
+            inputs.append({'en': en, 'zh': zh, 'scene': scene})
+        if not inputs:
+            self._send_json(400, {'message': '这篇文章还没有可用的英文句子。'})
+            return
+        if len(inputs) > REGEN_MAX_SENTENCES:
+            self._send_json(400, {'message': '这篇文章句子太多（最多 60 句），请先精简后再试。'})
+            return
+        payload = {
+            'title': title,
+            'sentences': [
+                {'index': i + 1, 'en': s['en'], 'zh': s['zh'], 'scene': s['scene']}
+                for i, s in enumerate(inputs)
+            ],
+        }
+        messages = [
+            {'role': 'system', 'content': REGEN_PROMPT},
+            {'role': 'user', 'content': json_text(payload)},
+        ]
+        try:
+            content = invoke_llm_raw(messages, 0.35)
+        except LlmError as e:
+            self._send_json(502, {'code': 'UPSTREAM', 'message': 'LLM request failed: %s' % e})
+            return
+        obj = extract_json_dict(content)
+        if obj is None:
+            self._send_json(502, {'message': 'AI 返回的内容无法解析，请重试一次。'})
+            return
+
+        overview = obj.get('overview')
+        overview = re.sub(r'\s+', ' ', overview).strip() if isinstance(overview, str) else ''
+        if len(overview) > 600:
+            overview = overview[:600]
+        knowledge_points = clean_knowledge_items(obj.get('knowledgePoints'), None, KNOWLEDGE_LEVEL_DEFAULT)
+        aligned = clean_regenerated_sentences(obj.get('sentences'), inputs)
+        if not knowledge_points:
+            seen_k = set()
+            for knowledge in aligned:
+                for k in knowledge:
+                    kk = (k['title'].lower(), k['explain'])
+                    if kk in seen_k:
+                        continue
+                    seen_k.add(kk)
+                    knowledge_points.append(k)
+        if not knowledge_points:
+            self._send_json(502, {'message': 'AI 没有生成可用的知识点，请重试一次。'})
+            return
+        knowledge_points.sort(key=lambda k: KNOWLEDGE_LEVEL_ORDER.get(k.get('level'), len(KNOWLEDGE_LEVELS)))
+
+        self._send_json(200, {
+            'title': title,
+            'overview': overview,
+            'knowledgePoints': knowledge_points,
+            'sentences': [
+                {'index': i + 1, 'en': inputs[i]['en'], 'knowledge': aligned[i]}
+                for i in range(len(inputs))
+            ],
+        })
 
     def _handle_analyze(self):
         if not API_KEY:
@@ -1215,42 +1826,7 @@ class Handler(BaseHTTPRequestHandler):
             zh = zh.strip() if isinstance(zh, str) else ''
             scene = obj.get('scene')
             scene = scene.strip() if isinstance(scene, str) else ''
-            knowledge = []
-            ks = obj.get('knowledge')
-            if isinstance(ks, dict):
-                ks = [ks]
-            elif not isinstance(ks, list):
-                ks = []
-            for k in ks:
-                if k is None:
-                    continue
-                if not isinstance(k, dict):
-                    k = {}
-                k_type = ps_str(k.get('type'))
-                if k_type not in ('grammar', 'collocation', 'usage'):
-                    k_type = 'usage'
-                k_title = k.get('title')
-                k_title = k_title.strip() if isinstance(k_title, str) else ''
-                k_explain = k.get('explain')
-                k_explain = k_explain.strip() if isinstance(k_explain, str) else ''
-                if not k_title.strip() and not k_explain.strip():
-                    continue
-                k_example = k.get('example')
-                k_example = k_example.strip() if isinstance(k_example, str) else ''
-                if len(k_example) > 200:
-                    k_example = k_example[:200]
-                k_example_zh = k.get('exampleZh')
-                k_example_zh = k_example_zh.strip() if isinstance(k_example_zh, str) else ''
-                if len(k_example_zh) > 200:
-                    k_example_zh = k_example_zh[:200]
-                k_item = {'type': k_type, 'title': k_title, 'explain': k_explain}
-                if k_example.strip():
-                    k_item['example'] = k_example
-                    if k_example_zh:
-                        k_item['exampleZh'] = k_example_zh
-                knowledge.append(k_item)
-                if len(knowledge) >= 3:
-                    break
+            knowledge = clean_knowledge_items(obj.get('knowledge'), 3, KNOWLEDGE_LEVEL_DEFAULT)
             items.append({'en': en.strip(), 'zh': zh, 'scene': scene, 'knowledge': knowledge})
             index += 1
 
@@ -1448,6 +2024,15 @@ class Handler(BaseHTTPRequestHandler):
             if method == 'POST' and path == '/api/import-docx':
                 self._handle_import_docx()
                 return
+            if method == 'POST' and path == '/api/import-pptx':
+                self._handle_import_pptx()
+                return
+            if method == 'POST' and path == '/api/generate-course':
+                self._handle_generate_course()
+                return
+            if method == 'POST' and path == '/api/regenerate-knowledge':
+                self._handle_regenerate_knowledge()
+                return
             if method == 'POST' and path == '/api/analyze':
                 self._handle_analyze()
                 return
@@ -1571,6 +2156,7 @@ def main():
     print('Press Ctrl+C to stop.')
     print()
     sys.stdout.flush()
+    schedule_dict_prewarm()
 
     if not args.no_browser:
         try:

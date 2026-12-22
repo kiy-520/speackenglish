@@ -605,7 +605,24 @@ function chip(label, text, className = '') {
 /* ================= learn ================= */
 const SRS_INTERVALS = [1, 3, 7, 14, 30];
 const PASS_SCORE = 75;
-const TYPE_LABELS = { grammar: '语法', collocation: '搭配', usage: '用法', register: '语体' };
+const TYPE_LABELS = {
+  grammar: '语法',
+  collocation: '搭配',
+  usage: '用法',
+  register: '语体',
+  listening: '听力',
+  speaking: '口语',
+};
+const LEVEL_LABELS = { must: '必会', key: '重点', extra: '拓展' };
+const LEVEL_TIPS = {
+  must: '必会：最核心，必须完全掌握',
+  key: '重点：重要、高频，需要熟练掌握',
+  extra: '拓展：了解即可',
+};
+const LEVEL_RANK = { must: 0, key: 1, extra: 2 };
+function knowledgeLevelRank(k) {
+  return k && Object.prototype.hasOwnProperty.call(LEVEL_RANK, k.level) ? LEVEL_RANK[k.level] : 99;
+}
 const STORAGE_KEY = 'esp.progress.v1';
 const RATE_KEY = 'esp.rate.v1';
 const RATE_OPTIONS = [0.6, 0.8, 1];
@@ -643,6 +660,7 @@ const learn = {
 };
 
 let customPhrases = [];
+let customCourses = [];
 
 const importState = {
   fileName: '',
@@ -651,6 +669,7 @@ const importState = {
   sentences: [],
   selected: 0,
   busy: false,
+  mode: 'ai',
 };
 
 const practiceState = {
@@ -673,6 +692,12 @@ let echoInterim = '';
 let echoSilenceTimer = null;
 let echoMaxTimer = null;
 let echoHangTimer = null;
+let echoRetryTimer = null;
+let echoSession = 0;
+let echoBasePrompt = '';
+let echoNetworkRetries = 0;
+let echoHangRestarted = false;
+let echoRetryingNotice = false;
 let echoFirstResultAt = 0;
 let echoLastResultAt = 0;
 let echoVolumeMeter = null;
@@ -699,21 +724,28 @@ async function loadCustom() {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     customPhrases = Array.isArray(data.phrases) ? data.phrases : [];
+    customCourses = Array.isArray(data.courses) ? data.courses.filter((c) => c && typeof c === 'object') : [];
   } catch (err) {
     customPhrases = [];
+    customCourses = [];
   }
 }
 
 async function saveCustom() {
-  await fetch('/api/custom', {
+  const res = await fetch('/api/custom', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       version: 1,
       updatedAt: new Date().toISOString(),
       phrases: customPhrases,
+      courses: customCourses,
     }),
   });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || 'HTTP ' + res.status);
+  }
 }
 
 async function loadCurriculum() {
@@ -2188,45 +2220,172 @@ function startEchoCapture() {
 
 /* ---------- echo reading ---------- */
 
-function startEcho() {
-  if (!SpeechRecognition) {
-    toast('当前浏览器不支持语音识别，请用 Chrome 或 Edge');
+const ECHO_SILENCE_MS = 3000;
+const ECHO_MIN_MS = 20000;
+const ECHO_MAX_MS = 60000;
+const ECHO_HANG_MS = 6000;
+const ECHO_NETWORK_RETRIES = 2;
+const ECHO_NETWORK_RETRY_MS = 450;
+const ECHO_RESTART_MS = 120;
+
+function echoMaxDurationMs(text) {
+  const words = tokenize(text).length;
+  return Math.min(ECHO_MAX_MS, Math.max(ECHO_MIN_MS, words * 750 + 15000));
+}
+
+function echoFailText(kind) {
+  if (kind === 'network') {
+    if (navigator.onLine === false) return '网络已断开，语音识别连不上服务。连上网络后再点「跟读」试试。';
+    return '语音识别连接失败，已自动重试还是不行。请检查网络后再点「跟读」；如果一直失败，请关闭本页，双击 ' + START_HINT + ' 重新打开。';
+  }
+  if (kind === 'not-allowed' || kind === 'service-not-allowed') {
+    return '麦克风权限没有打开：请点地址栏里的麦克风图标，选择「允许」后再点「跟读」。';
+  }
+  if (kind === 'denied') {
+    return '麦克风权限被禁止了：请点地址栏左侧的锁/麦克风图标，把麦克风改成「允许」，然后再点「跟读」。';
+  }
+  if (kind === 'audio-capture') return '没有检测到麦克风，请检查麦克风是否可用后再点「跟读」。';
+  if (kind === 'language-not-supported') return '当前浏览器不支持英语语音识别，请用 ' + START_HINT + ' 打开的 Edge 窗口。';
+  if (kind === 'hang') return '语音识别没有反应（已自动重试一次）。请确认电脑已联网、麦克风没有被其他程序占用，然后点「跟读」重新试。';
+  return '语音识别没能启动，请再点一次「跟读」重试。';
+}
+
+function clearEchoTimers() {
+  clearTimeout(echoHangTimer);
+  clearTimeout(echoSilenceTimer);
+  clearTimeout(echoMaxTimer);
+  clearTimeout(echoRetryTimer);
+}
+
+function finishEchoSession(session) {
+  if (session !== echoSession || !practiceState.echoActive) return;
+  clearEchoTimers();
+  practiceState.echoActive = false;
+  if (practiceState.echoRec) {
+    const rec = practiceState.echoRec;
+    practiceState.echoRec = null;
+    try {
+      rec.abort();
+    } catch (err) {
+      /* ignore */
+    }
+  }
+  stopEchoCapture();
+  byId('practice-record').textContent = '跟读';
+  const spoken = (echoFinal + ' ' + echoInterim).trim();
+  let durationMs = 0;
+  if (echoFirstResultAt && echoLastResultAt) {
+    const span = echoLastResultAt - echoFirstResultAt;
+    if (span >= 300) durationMs = span;
+  }
+  evaluateEcho(spoken, { durationMs });
+}
+
+function failEchoSession(session, kind) {
+  if (session !== echoSession) return;
+  clearEchoTimers();
+  if (practiceState.echoRec) {
+    const rec = practiceState.echoRec;
+    practiceState.echoRec = null;
+    try {
+      rec.abort();
+    } catch (err) {
+      /* ignore */
+    }
+  }
+  practiceState.echoActive = false;
+  stopEchoCapture();
+  byId('practice-record').textContent = practiceRecordLabel();
+  byId('practice-heard').textContent = echoFailText(kind);
+}
+
+function scheduleEchoRestart(session, delay) {
+  if (session !== echoSession || !practiceState.echoActive) return;
+  clearTimeout(echoRetryTimer);
+  echoRetryTimer = setTimeout(() => {
+    if (session !== echoSession || !practiceState.echoActive) return;
+    beginEchoRecognition(session);
+  }, delay);
+}
+
+function armEchoSilence() {
+  clearTimeout(echoSilenceTimer);
+  const session = echoSession;
+  echoSilenceTimer = setTimeout(() => {
+    if (session !== echoSession || !practiceState.echoActive) return;
+    const rec = practiceState.echoRec;
+    if (!rec) {
+      finishEchoSession(session);
+      return;
+    }
+    try {
+      rec.stop();
+    } catch (err) {
+      finishEchoSession(session);
+    }
+  }, ECHO_SILENCE_MS);
+}
+
+function armEchoHangWatchdog(session, rec) {
+  clearTimeout(echoHangTimer);
+  echoHangTimer = setTimeout(async () => {
+    if (session !== echoSession || !practiceState.echoActive || practiceState.echoRec !== rec) return;
+    let micState = '';
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        micState = (await navigator.permissions.query({ name: 'microphone' })).state;
+      }
+    } catch (err) {
+      micState = '';
+    }
+    if (session !== echoSession || !practiceState.echoActive || practiceState.echoRec !== rec) return;
+    if (micState === 'prompt') {
+      echoRetryingNotice = true;
+      byId('practice-heard').textContent = '请在弹出的麦克风授权框里点「允许」，允许后会自动继续听。';
+      return;
+    }
+    if (micState === 'denied') {
+      practiceState.echoRec = null;
+      failEchoSession(session, 'denied');
+      return;
+    }
+    if (!echoHangRestarted) {
+      echoHangRestarted = true;
+      echoRetryingNotice = true;
+      if (!(echoFinal + echoInterim).trim()) byId('practice-heard').textContent = '语音识别启动有点慢，正在重试…';
+      practiceState.echoRec = null;
+      try {
+        rec.abort();
+      } catch (err) {
+        /* ignore */
+      }
+      scheduleEchoRestart(session, 80);
+      return;
+    }
+    practiceState.echoRec = null;
+    failEchoSession(session, 'hang');
+  }, ECHO_HANG_MS);
+}
+
+function beginEchoRecognition(session) {
+  if (session !== echoSession || !practiceState.echoActive) return;
+  let rec;
+  try {
+    rec = new SpeechRecognition();
+  } catch (err) {
+    failEchoSession(session, 'start');
     return;
   }
-  const item = learn.queue[learn.qIndex];
-  if (!item) return;
-  stopEcho(true);
-  resetPlayback();
-  if (synth) synth.cancel();
-
-  echoFinal = '';
-  echoInterim = '';
-  echoFirstResultAt = 0;
-  echoLastResultAt = 0;
-  practiceState.lastVolume = null;
-  practiceState.echoActive = true;
-  const recall = item.mode !== 'echo' && !item.revealed;
-  byId('practice-heard').textContent = recall
-    ? '正在听……请用英文说出这个意思'
-    : '正在听……请朗读上面的英文句子';
-  byId('practice-diff').innerHTML = '';
-  byId('practice-score').hidden = true;
-  byId('practice-pron').hidden = true;
-  byId('practice-pron').innerHTML = '';
-  byId('practice-knowledge').hidden = true;
-  byId('practice-retry').hidden = true;
-  byId('practice-skip').hidden = true;
-  byId('practice-next').hidden = true;
-  byId('practice-record').textContent = '停止并评分';
-
-  const rec = new SpeechRecognition();
   practiceState.echoRec = rec;
   rec.lang = 'en-US';
   rec.interimResults = true;
   rec.continuous = true;
   rec.maxAlternatives = 1;
 
+  const isCurrent = () => session === echoSession && practiceState.echoActive && practiceState.echoRec === rec;
+
   rec.onresult = (event) => {
+    if (!isCurrent()) return;
     clearTimeout(echoHangTimer);
     const now = Date.now();
     if (!echoFirstResultAt) echoFirstResultAt = now;
@@ -2238,94 +2397,157 @@ function startEcho() {
       else interim += t;
     }
     echoInterim = interim;
-    byId('practice-heard').textContent = (echoFinal + echoInterim).trim();
-    if ((echoFinal + echoInterim).trim()) armEchoSilence(rec);
+    const text = (echoFinal + echoInterim).trim();
+    echoRetryingNotice = false;
+    byId('practice-heard').textContent = text || echoBasePrompt;
+    if (text) armEchoSilence();
   };
 
   rec.onaudiostart = () => {
+    if (!isCurrent()) return;
     clearTimeout(echoHangTimer);
+    if (echoRetryingNotice) {
+      echoRetryingNotice = false;
+      if (!(echoFinal + echoInterim).trim()) byId('practice-heard').textContent = echoBasePrompt;
+    }
   };
 
   rec.onerror = (event) => {
+    if (!isCurrent()) return;
+    const err = event.error;
+    if (err === 'aborted') return;
     clearTimeout(echoHangTimer);
-    if (event.error === 'no-speech' || event.error === 'aborted') return;
-    practiceState.echoActive = false;
-    stopEchoCapture();
-    byId('practice-record').textContent = practiceRecordLabel();
-    toast('语音识别出错：' + event.error + (IS_MAC ? '（请用 ' + START_HINT + ' 打开的 Edge 窗口）' : ''));
+    if (err === 'no-speech') {
+      practiceState.echoRec = null;
+      scheduleEchoRestart(session, ECHO_RESTART_MS);
+      return;
+    }
+    if (err === 'network' && echoNetworkRetries < ECHO_NETWORK_RETRIES) {
+      echoNetworkRetries += 1;
+      practiceState.echoRec = null;
+      if (!(echoFinal + echoInterim).trim()) {
+        echoRetryingNotice = true;
+        byId('practice-heard').textContent = '语音识别连接中断，正在重连…';
+      }
+      scheduleEchoRestart(session, ECHO_NETWORK_RETRY_MS * echoNetworkRetries);
+      return;
+    }
+    practiceState.echoRec = null;
+    failEchoSession(session, err);
   };
 
   rec.onend = () => {
+    if (session !== echoSession || practiceState.echoRec !== rec) return;
+    if (!practiceState.echoActive) return;
     clearTimeout(echoHangTimer);
     clearTimeout(echoSilenceTimer);
-    clearTimeout(echoMaxTimer);
-    if (!practiceState.echoActive) return;
-    practiceState.echoActive = false;
-    stopEchoCapture();
-    byId('practice-record').textContent = '跟读';
-    const spoken = (echoFinal + ' ' + echoInterim).trim();
-    let durationMs = 0;
-    if (echoFirstResultAt && echoLastResultAt) {
-      const span = echoLastResultAt - echoFirstResultAt;
-      if (span >= 300) durationMs = span;
-    }
-    evaluateEcho(spoken, { durationMs });
+    practiceState.echoRec = null;
+    finishEchoSession(session);
   };
 
   try {
     rec.start();
-    setTimeout(() => {
-      if (practiceState.echoActive) startEchoCapture();
-    }, 150);
   } catch (err) {
-    practiceState.echoActive = false;
-    byId('practice-record').textContent = practiceRecordLabel();
+    if (practiceState.echoRec === rec) practiceState.echoRec = null;
+    failEchoSession(session, err && err.name === 'InvalidStateError' ? 'busy' : 'start');
+    return;
   }
+  armEchoHangWatchdog(session, rec);
+}
 
-  clearTimeout(echoHangTimer);
-  echoHangTimer = setTimeout(() => {
-    if (practiceState.echoActive) toast(REC_HANG_HINT);
-  }, 6000);
+function startEcho() {
+  if (!SpeechRecognition) {
+    toast('当前浏览器不支持语音识别，请用 Chrome 或 Edge');
+    return;
+  }
+  const item = learn.queue[learn.qIndex];
+  if (!item) return;
+  const maxMs = echoMaxDurationMs(item.phrase.en);
+  stopEcho(true);
+  resetPlayback();
+  if (synth) synth.cancel();
+
+  const session = ++echoSession;
+  echoFinal = '';
+  echoInterim = '';
+  echoFirstResultAt = 0;
+  echoLastResultAt = 0;
+  echoNetworkRetries = 0;
+  echoHangRestarted = false;
+  echoRetryingNotice = false;
+  practiceState.lastVolume = null;
+  practiceState.echoActive = true;
+  const recall = item.mode !== 'echo' && !item.revealed;
+  const maxSeconds = Math.round(maxMs / 1000);
+  echoBasePrompt = recall
+    ? '正在听……请用英文说出这个意思（最多 ' + maxSeconds + ' 秒，说完可点「停止并评分」）'
+    : '正在听……请朗读上面的英文句子（最多可读 ' + maxSeconds + ' 秒，读完可点「停止并评分」）';
+  byId('practice-heard').textContent = echoBasePrompt;
+  byId('practice-diff').innerHTML = '';
+  byId('practice-score').hidden = true;
+  byId('practice-pron').hidden = true;
+  byId('practice-pron').innerHTML = '';
+  byId('practice-knowledge').hidden = true;
+  byId('practice-retry').hidden = true;
+  byId('practice-skip').hidden = true;
+  byId('practice-next').hidden = true;
+  byId('practice-record').textContent = '停止并评分';
+
+  beginEchoRecognition(session);
 
   clearTimeout(echoMaxTimer);
   echoMaxTimer = setTimeout(() => {
-    if (practiceState.echoActive) {
-      try {
-        rec.stop();
-      } catch (err) {
-        /* ignore */
-      }
+    if (session !== echoSession || !practiceState.echoActive) return;
+    const rec = practiceState.echoRec;
+    if (!rec) {
+      finishEchoSession(session);
+      return;
     }
-  }, 20000);
-}
-
-function armEchoSilence(rec) {
-  clearTimeout(echoSilenceTimer);
-  echoSilenceTimer = setTimeout(() => {
     try {
       rec.stop();
     } catch (err) {
-      /* ignore */
+      finishEchoSession(session);
     }
-  }, 1800);
+  }, maxMs);
+
+  setTimeout(() => {
+    if (session === echoSession && practiceState.echoActive) startEchoCapture();
+  }, 150);
+}
+
+function stopEchoAndScore() {
+  if (!practiceState.echoActive) {
+    startEcho();
+    return;
+  }
+  const session = echoSession;
+  const rec = practiceState.echoRec;
+  if (!rec) {
+    finishEchoSession(session);
+    return;
+  }
+  try {
+    rec.stop();
+  } catch (err) {
+    finishEchoSession(session);
+  }
 }
 
 function stopEcho(silent) {
-  clearTimeout(echoHangTimer);
-  clearTimeout(echoSilenceTimer);
-  clearTimeout(echoMaxTimer);
+  echoSession += 1;
+  clearEchoTimers();
   stopStandardAudio();
   stopEchoCapture();
+  practiceState.echoActive = false;
   if (practiceState.echoRec) {
-    practiceState.echoActive = false;
+    const rec = practiceState.echoRec;
+    practiceState.echoRec = null;
     try {
-      practiceState.echoRec.abort();
+      rec.abort();
     } catch (err) {
       /* ignore */
     }
-    practiceState.echoRec = null;
   }
-  practiceState.echoActive = false;
   if (!silent) byId('practice-record').textContent = practiceRecordLabel();
 }
 
@@ -3150,7 +3372,7 @@ async function requestCoach(item, said) {
   }
 }
 
-const QUIZ_TYPE_NAMES = { grammar: '语法', collocation: '搭配', usage: '用法' };
+const QUIZ_TYPE_NAMES = { grammar: '语法', collocation: '搭配', usage: '用法', listening: '听力', speaking: '口语' };
 
 function collectKnowledgePool() {
   const pool = [];
@@ -3327,6 +3549,14 @@ function renderKnowledge(container, phrase) {
     const row = document.createElement('div');
     row.className = 'knowledge-item';
 
+    if (k.level && Object.prototype.hasOwnProperty.call(LEVEL_LABELS, k.level)) {
+      const level = document.createElement('span');
+      level.className = 'k-level ' + k.level;
+      level.textContent = LEVEL_LABELS[k.level];
+      level.title = LEVEL_TIPS[k.level] || '';
+      row.appendChild(level);
+    }
+
     const type = document.createElement('span');
     type.className = 'k-type ' + k.type;
     type.textContent = TYPE_LABELS[k.type] || k.type;
@@ -3385,7 +3615,7 @@ function renderArticleBar() {
   select.innerHTML = '';
   const allOpt = document.createElement('option');
   allOpt.value = '';
-  allOpt.textContent = '全部文章（' + customPhrases.length + ' 句）';
+  allOpt.textContent = '全部内容（' + customPhrases.length + ' 句）';
   select.appendChild(allOpt);
   groups.forEach((group) => {
     const opt = document.createElement('option');
@@ -3397,20 +3627,33 @@ function renderArticleBar() {
   const current = groups.find((g) => g.title === learn.article);
   const renameBtn = byId('lib-article-rename');
   const deleteBtn = byId('lib-article-delete');
+  const regenBtn = byId('lib-article-regen');
   practiceBtn.hidden = !current;
   renameBtn.hidden = !current;
   deleteBtn.hidden = !current;
+  if (regenBtn) regenBtn.hidden = !current;
   if (current) {
     practiceBtn.textContent = '连续练习本篇（' + current.phrases.length + ' 句）';
     practiceBtn.title = '按顺序连续练习《' + current.title + '》的 ' + current.phrases.length + ' 句';
     renameBtn.title = '修改《' + current.title + '》的标题';
     deleteBtn.title = '删除《' + current.title + '》的 ' + current.phrases.length + ' 句';
+    if (regenBtn) {
+      const busyHere = regenState.busy && regenState.title === current.title;
+      regenBtn.disabled = regenState.busy;
+      regenBtn.textContent = busyHere ? 'AI 重新生成中…' : '重新生成知识点';
+      regenBtn.title = busyHere
+        ? 'AI 正在重新提炼《' + current.title + '》的知识点，请稍等'
+        : regenState.busy
+          ? '正在为另一篇文章重新生成知识点，请稍等'
+          : '用 AI 重新提炼《' + current.title + '》的全部核心知识点并分级（句子和练习进度不变）';
+    }
   }
 }
 
 function renderLibrary() {
   if (!learn.progress || !learn.curriculum) return;
   renderArticleBar();
+  renderCoursePanel();
   const list = byId('lib-list');
   const keyword = learn.search.trim().toLowerCase();
 
@@ -3555,6 +3798,7 @@ function openImport() {
   importState.articleTitle = '';
   importState.sentences = [];
   importState.selected = 0;
+  importState.mode = 'ai';
   byId('import-step1').hidden = false;
   byId('import-step2').hidden = true;
   byId('import-filename').textContent = '';
@@ -3581,6 +3825,7 @@ function openImport() {
   byId('import-generate').disabled = false;
   byId('import-extract').disabled = false;
   updateGenerateButton();
+  applyImportMode();
   byId('import').hidden = false;
 }
 
@@ -3597,6 +3842,10 @@ function setImportMsg(id, text, isError) {
 
 async function importReadFile(file) {
   const name = file.name.toLowerCase();
+  if (name.endsWith('.ppt')) {
+    throw new Error('旧版 .ppt 文件不能直接读取，请在 PowerPoint / WPS / Keynote 里「另存为」.pptx，或导出为 PDF 后再导入。');
+  }
+  if (name.endsWith('.pptx')) return importReadPptx(file);
   if (name.endsWith('.pdf')) return importReadPdf(file);
   if (name.endsWith('.docx')) return importReadDocx(file);
   return importReadPlain(file);
@@ -3654,6 +3903,180 @@ async function importReadDocx(file) {
   return data.text || '';
 }
 
+async function importReadPptx(file) {
+  const res = await fetch('/api/import-pptx', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: await file.arrayBuffer(),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || 'HTTP ' + res.status);
+  return data.text || '';
+}
+
+function applyImportMode() {
+  const mode = importState.mode === 'pick' ? 'pick' : 'ai';
+  Array.from(document.querySelectorAll('input[name="import-mode"]')).forEach((radio) => {
+    radio.checked = radio.value === mode;
+  });
+  const btn = byId('import-extract');
+  if (!importState.busy) {
+    btn.textContent = mode === 'ai' ? 'AI 生成知识点和语句练习' : '提取句子';
+  }
+  const tip = byId('import-mode-tip');
+  if (tip) {
+    tip.textContent = mode === 'ai'
+      ? 'AI 会通读整份内容：像艾力老师一样提炼准确的知识点，像孙志立老师一样给出听力和口语点拨，并自动生成配套的语句练习。'
+      : '只把内容拆成句子，不调用 AI；下一步由你勾选要学的句子。';
+  }
+}
+
+function setImportBusy(busy) {
+  importState.busy = busy;
+  byId('import-extract').disabled = busy;
+  byId('import-generate').disabled = busy;
+  byId('import-back').disabled = busy;
+  if (!busy) applyImportMode();
+}
+
+function readImportInput() {
+  const title = normalizeArticleTitle(byId('import-title').value);
+  if (!title) {
+    setImportMsg('import-msg', '请先给这份内容起个标题（例如：Unit 3 旅游英语课件）。', true);
+    byId('import-title').focus();
+    return null;
+  }
+  byId('import-title').value = title;
+  const pasted = byId('import-paste').value.trim();
+  if (pasted) return { title, text: pasted, source: '粘贴文本' };
+  if (importState.fileText && importState.fileText.trim()) {
+    return { title, text: importState.fileText, source: importState.fileName || '导入文件' };
+  }
+  setImportMsg(
+    'import-msg',
+    importState.fileName
+      ? '文件内容还没有读取成功，请换一个文件，或把文字粘贴到上面的输入框里。'
+      : '请先选择文件（文章 / 课件 / 教学 PPT）或粘贴英文内容。',
+    true
+  );
+  return null;
+}
+
+function upsertCourse(entry) {
+  const title = normalizeArticleTitle(entry && entry.title);
+  if (!title) return;
+  const idx = customCourses.findIndex((c) => normalizeArticleTitle(c && c.title) === title);
+  if (idx < 0) {
+    customCourses.push({
+      title,
+      overview: entry.overview || '',
+      knowledgePoints: Array.isArray(entry.knowledgePoints) ? entry.knowledgePoints : [],
+      source: entry.source || '',
+      createdAt: entry.createdAt || new Date().toISOString(),
+    });
+    return;
+  }
+  const prev = customCourses[idx] || {};
+  const merged = [];
+  const seen = new Set();
+  const incoming = Array.isArray(entry.knowledgePoints) ? entry.knowledgePoints : [];
+  const existing = Array.isArray(prev.knowledgePoints) ? prev.knowledgePoints : [];
+  incoming.concat(existing).forEach((k) => {
+    if (!k || !k.title || !k.explain) return;
+    const key = normalizeSentenceKey(k.title) + '|' + String(k.explain);
+    if (seen.has(key)) return;
+    seen.add(key);
+    merged.push(k);
+  });
+  customCourses[idx] = Object.assign({}, prev, entry, {
+    title,
+    overview: entry.overview || prev.overview || '',
+    knowledgePoints: merged,
+  });
+}
+
+function replaceCourse(entry) {
+  const title = normalizeArticleTitle(entry && entry.title);
+  if (!title) return;
+  const idx = customCourses.findIndex((c) => normalizeArticleTitle(c && c.title) === title);
+  const prev = idx >= 0 ? customCourses[idx] || {} : null;
+  const next = {
+    title,
+    overview: entry.overview || '',
+    knowledgePoints: Array.isArray(entry.knowledgePoints) ? entry.knowledgePoints : [],
+    source: entry.source || (prev && prev.source) || '',
+    createdAt: (prev && prev.createdAt) || entry.createdAt || new Date().toISOString(),
+  };
+  if (idx >= 0) customCourses[idx] = Object.assign({}, prev, next);
+  else customCourses.push(next);
+}
+
+function currentCourse() {
+  if (learn.filter !== 'custom' || !learn.article) return null;
+  return customCourses.find((c) => c && normalizeArticleTitle(c.title) === learn.article) || null;
+}
+
+function renderCoursePanel() {
+  const box = byId('lib-course');
+  if (!box) return;
+  const course = currentCourse();
+  const overview = course && typeof course.overview === 'string' ? course.overview.trim() : '';
+  const points = course && Array.isArray(course.knowledgePoints)
+    ? course.knowledgePoints.filter((k) => k && k.title && k.explain)
+    : [];
+  if (!course || (!overview && !points.length)) {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = '';
+  box.hidden = false;
+  const head = document.createElement('div');
+  head.className = 'lib-course-head';
+  const title = document.createElement('span');
+  title.className = 'lib-course-title';
+  title.textContent = '本课知识点 · 《' + normalizeArticleTitle(course.title) + '》';
+  const tag = document.createElement('span');
+  tag.className = 'lib-course-tag';
+  tag.textContent = 'AI 备课：艾力式严谨知识点 + 孙志立式听说点拨';
+  head.appendChild(title);
+  head.appendChild(tag);
+  box.appendChild(head);
+  if (overview) {
+    const p = document.createElement('p');
+    p.className = 'lib-course-overview';
+    p.textContent = overview;
+    box.appendChild(p);
+  }
+  if (points.length) {
+    const sorted = points.slice().sort((a, b) => knowledgeLevelRank(a) - knowledgeLevelRank(b));
+    const counts = { must: 0, key: 0, extra: 0 };
+    let ungraded = 0;
+    points.forEach((k) => {
+      if (k.level && Object.prototype.hasOwnProperty.call(counts, k.level)) counts[k.level] += 1;
+      else ungraded += 1;
+    });
+    const leveled = counts.must + counts.key + counts.extra;
+    let subText = '核心知识点（' + points.length + ' 条）';
+    if (leveled) {
+      const parts = [];
+      if (counts.must) parts.push('必会 ' + counts.must);
+      if (counts.key) parts.push('重点 ' + counts.key);
+      if (counts.extra) parts.push('拓展 ' + counts.extra);
+      if (ungraded) parts.push('未分级 ' + ungraded);
+      subText = '核心知识点（共 ' + points.length + ' 条：' + parts.join(' · ') + '）';
+    }
+    const sub = document.createElement('div');
+    sub.className = 'lib-course-sub';
+    sub.textContent = subText;
+    box.appendChild(sub);
+    const list = document.createElement('div');
+    list.className = 'lib-course-list';
+    box.appendChild(list);
+    renderKnowledge(list, { knowledge: sorted });
+  }
+}
+
 function splitSentences(text) {
   const cleaned = String(text || '')
     .replace(/\r\n?/g, '\n')
@@ -3691,34 +4114,111 @@ function splitSentences(text) {
   return results.slice(0, 300);
 }
 
+async function handleGenerateCourse() {
+  if (importState.busy) return;
+  const input = readImportInput();
+  if (!input) return;
+  importState.articleTitle = input.title;
+  setImportBusy(true);
+  byId('import-extract').textContent = 'AI 生成中，请稍等…';
+  setImportMsg('import-msg', 'AI 正在通读内容、提炼知识点并编写语句练习…（约 20–60 秒，请稍等）');
+  try {
+    const res = await fetch('/api/generate-course', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: input.title, text: input.text.slice(0, 120000), source: input.source }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data.code === 'NO_API_KEY'
+        ? '服务器没有配置 API Key，无法调用 AI 生成内容'
+        : data.message || 'HTTP ' + res.status;
+      throw new Error(msg);
+    }
+    const sentences = Array.isArray(data.sentences) ? data.sentences : [];
+    if (!sentences.length) throw new Error('AI 没有生成可用的语句练习，请重试一次。');
+    const stamp = Date.now().toString(36);
+    const existing = new Set(customPhrases.map((p) => normalizeSentenceKey(p.en)));
+    const fresh = [];
+    let skipped = 0;
+    sentences.forEach((it) => {
+      const en = String((it && it.en) || '').trim();
+      if (!en) return;
+      const key = normalizeSentenceKey(en);
+      if (existing.has(key)) {
+        skipped += 1;
+        return;
+      }
+      existing.add(key);
+      fresh.push({
+        id: 'c' + stamp + '-' + fresh.length,
+        en,
+        zh: String((it && it.zh) || '').trim(),
+        scene: String((it && it.scene) || '').trim(),
+        knowledge: it && Array.isArray(it.knowledge) ? it.knowledge : [],
+        source: input.source,
+        articleTitle: input.title,
+        createdAt: new Date().toISOString(),
+      });
+    });
+    if (!fresh.length) {
+      setImportMsg('import-msg', 'AI 生成的语句都已经导入过了，没有新增练习卡片。可以换个标题或换一份内容再试。', true);
+      return;
+    }
+    const phraseBackup = customPhrases.slice();
+    const courseBackup = customCourses.slice();
+    fresh.forEach((p) => customPhrases.push(p));
+    const overview = String(data.overview || '').trim();
+    const knowledgePoints = Array.isArray(data.knowledgePoints) ? data.knowledgePoints : [];
+    upsertCourse({
+      title: input.title,
+      overview,
+      knowledgePoints,
+      source: input.source,
+      createdAt: new Date().toISOString(),
+    });
+    try {
+      await saveCustom();
+    } catch (err) {
+      customPhrases = phraseBackup;
+      customCourses = courseBackup;
+      throw err;
+    }
+    setImportBusy(false);
+    byId('import').hidden = true;
+    showTab('library');
+    learn.filter = 'custom';
+    learn.article = input.title;
+    Array.from(byId('lib-filters').children).forEach((c) => c.classList.toggle('active', c.dataset.filter === 'custom'));
+    renderLibrary();
+    const pointCount = (currentCourse() && currentCourse().knowledgePoints ? currentCourse().knowledgePoints.length : knowledgePoints.length);
+    toast(
+      'AI 已为《' + input.title + '》生成 ' + fresh.length + ' 句语句练习和 ' + pointCount + ' 个知识点' +
+      (skipped ? '，跳过 ' + skipped + ' 句已导入过的' : '') + '，可点「连续练习本篇」'
+    );
+  } catch (err) {
+    setImportMsg('import-msg', '生成失败：' + err.message, true);
+  } finally {
+    setImportBusy(false);
+  }
+}
+
 function handleExtract() {
-  const title = normalizeArticleTitle(byId('import-title').value);
-  if (!title) {
-    setImportMsg('import-msg', '请先给这篇文章起个标题（例如：春节返乡新闻）。', true);
-    byId('import-title').focus();
+  if (importState.mode === 'ai') {
+    handleGenerateCourse();
     return;
   }
-  importState.articleTitle = title;
-  byId('import-title').value = title;
-  const pasted = byId('import-paste').value.trim();
-  let text = '';
-  if (pasted) {
-    text = pasted;
-    importState.fileName = '粘贴文本';
-  } else {
-    text = importState.fileText;
-  }
-  if (!text) {
-    setImportMsg('import-msg', '请先选择文件或粘贴英文文本。', true);
-    return;
-  }
-  const sentences = splitSentences(text.slice(0, 300000));
+  const input = readImportInput();
+  if (!input) return;
+  importState.articleTitle = input.title;
+  importState.fileName = input.source;
+  const sentences = splitSentences(input.text.slice(0, 300000));
   if (!sentences.length) {
     setImportMsg('import-msg', '没有提取到合适的英文句子。换一个文档，或检查内容是否为英文。', true);
     return;
   }
   importState.sentences = sentences;
-  byId('import-article-name').textContent = title;
+  byId('import-article-name').textContent = input.title;
   setImportMsg('import-msg', '');
   renderImportList();
   byId('import-step1').hidden = true;
@@ -3809,6 +4309,7 @@ async function handleGenerate() {
     const source = importState.fileName || '粘贴文本';
     const articleTitle = normalizeArticleTitle(importState.articleTitle) || normalizeArticleTitle(byId('import-title').value) || '未命名文章';
     const existing = new Set(customPhrases.map((p) => normalizeSentenceKey(p.en)));
+    const phraseBackup = customPhrases.slice();
     let added = 0;
     let skipped = 0;
     items.forEach((it, i) => {
@@ -3836,7 +4337,12 @@ async function handleGenerate() {
       setImportMsg('import-msg2', skipped ? '选中的句子都已经导入过了，没有新增卡片。' : '没有可导入的句子。', true);
       return;
     }
-    await saveCustom();
+    try {
+      await saveCustom();
+    } catch (err) {
+      customPhrases = phraseBackup;
+      throw err;
+    }
     importState.busy = false;
     byId('import').hidden = true;
     showTab('library');
@@ -3948,10 +4454,19 @@ async function saveEditPhrase() {
 async function deleteCustomPhrase(id) {
   const ok = window.confirm('删除这张导入的学习卡片？练习记录也会一并清除。');
   if (!ok) return;
+  const target = customPhrases.find((p) => p.id === id);
+  const title = target ? customArticleTitle(target) : '';
+  const backup = customPhrases;
+  const courseBackup = customCourses;
   customPhrases = customPhrases.filter((p) => p.id !== id);
+  if (title && title !== '未命名文章' && !customPhrases.some((p) => customArticleTitle(p) === title)) {
+    customCourses = customCourses.filter((c) => !(c && normalizeArticleTitle(c.title) === title));
+  }
   try {
     await saveCustom();
   } catch (err) {
+    customPhrases = backup;
+    customCourses = courseBackup;
     toast('删除失败：' + err.message);
     return;
   }
@@ -3973,11 +4488,14 @@ async function deleteArticle(title) {
   if (!ok) return;
   const ids = new Set(targets.map((p) => p.id));
   const backup = customPhrases;
+  const courseBackup = customCourses;
   customPhrases = customPhrases.filter((p) => !ids.has(p.id));
+  customCourses = customCourses.filter((c) => !(c && normalizeArticleTitle(c.title) === key));
   try {
     await saveCustom();
   } catch (err) {
     customPhrases = backup;
+    customCourses = courseBackup;
     toast('删除失败：' + err.message);
     return;
   }
@@ -3997,6 +4515,117 @@ async function deleteArticle(title) {
   toast('已删除' + label);
 }
 
+const regenState = { busy: false, title: '' };
+
+function knowledgeLevelCounts(points) {
+  const counts = { must: 0, key: 0, extra: 0 };
+  let ungraded = 0;
+  (points || []).forEach((k) => {
+    if (k && k.level && Object.prototype.hasOwnProperty.call(counts, k.level)) counts[k.level] += 1;
+    else ungraded += 1;
+  });
+  return { counts, ungraded };
+}
+
+async function regenerateArticleKnowledge(title) {
+  if (regenState.busy) return;
+  const key = normalizeArticleTitle(title);
+  const group = customArticleGroups().find((g) => g.title === key);
+  const targets = group ? group.phrases : [];
+  if (!targets.length) return;
+  const ok = window.confirm(
+    '用 AI 重新为《' + key + '》生成知识点？\n\n' +
+    'AI 会重新通读这 ' + targets.length + ' 句，提炼全部核心知识点（按必会 / 重点 / 拓展分级），并更新每句的知识点卡片。\n' +
+    '原有的英文句子、中文翻译、场景和练习进度都不会变；旧的知识点会被新结果替换。'
+  );
+  if (!ok) return;
+  regenState.busy = true;
+  regenState.title = key;
+  renderArticleBar();
+  try {
+    const res = await fetch('/api/regenerate-knowledge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: key,
+        sentences: targets.map((p) => ({ en: p.en, zh: p.zh || '', scene: p.scene || '' })),
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data.code === 'NO_API_KEY'
+        ? '服务器没有配置 API Key，无法调用 AI 重新生成知识点'
+        : data.message || 'HTTP ' + res.status;
+      throw new Error(msg);
+    }
+    const knowledgePoints = Array.isArray(data.knowledgePoints)
+      ? data.knowledgePoints.filter((k) => k && k.title && k.explain)
+      : [];
+    if (!knowledgePoints.length) throw new Error('AI 没有返回可用的知识点，请重试一次。');
+    const returnedByKey = new Map();
+    (Array.isArray(data.sentences) ? data.sentences : []).forEach((s) => {
+      if (s && typeof s.en === 'string' && Array.isArray(s.knowledge)) {
+        returnedByKey.set(normalizeSentenceKey(s.en), s.knowledge);
+      }
+    });
+    const previousKnowledge = targets.map((p) => ({
+      phrase: p,
+      had: Object.prototype.hasOwnProperty.call(p, 'knowledge'),
+      knowledge: p.knowledge,
+    }));
+    const courseBackup = customCourses.slice();
+    let updatedSentences = 0;
+    let keptSentences = 0;
+    targets.forEach((p) => {
+      const fresh = returnedByKey.get(normalizeSentenceKey(p.en));
+      if (Array.isArray(fresh) && fresh.length) {
+        p.knowledge = fresh;
+        updatedSentences += 1;
+      } else {
+        keptSentences += 1;
+      }
+    });
+    const existing = customCourses.find((c) => c && normalizeArticleTitle(c.title) === key);
+    const phraseSource = targets[0] && targets[0].source ? targets[0].source : '';
+    replaceCourse({
+      title: key,
+      overview: typeof data.overview === 'string' && data.overview.trim()
+        ? data.overview.trim()
+        : (existing && existing.overview) || '',
+      knowledgePoints,
+      source: (existing && existing.source) || phraseSource || '重新生成',
+    });
+    try {
+      await saveCustom();
+    } catch (err) {
+      previousKnowledge.forEach(({ phrase, had, knowledge }) => {
+        if (had) phrase.knowledge = knowledge;
+        else delete phrase.knowledge;
+      });
+      customCourses = courseBackup;
+      throw err;
+    }
+    const { counts, ungraded } = knowledgeLevelCounts(knowledgePoints);
+    const parts = [];
+    if (counts.must) parts.push('必会 ' + counts.must);
+    if (counts.key) parts.push('重点 ' + counts.key);
+    if (counts.extra) parts.push('拓展 ' + counts.extra);
+    if (ungraded) parts.push('未分级 ' + ungraded);
+    let summary = '已为《' + key + '》重新生成 ' + knowledgePoints.length + ' 条核心知识点';
+    if (parts.length) summary += '（' + parts.join(' · ') + '）';
+    if (keptSentences) summary += '；其中 ' + keptSentences + ' 句 AI 未返回新内容，已保留原知识点';
+    summary += '，句子和进度不变';
+    toast(summary);
+  } catch (err) {
+    toast('重新生成知识点失败：' + err.message);
+  } finally {
+    regenState.busy = false;
+    regenState.title = '';
+    if (learn.filter === 'custom' && learn.article === key) renderLibrary();
+    else renderArticleBar();
+  }
+}
+
 let renamingArticle = null;
 
 function setRenameMsg(text, isError) {
@@ -4012,7 +4641,7 @@ function openRenameArticle(title) {
   renamingArticle = key;
   byId('rename-title').value = key;
   byId('rename-hint').textContent =
-    '会把这篇文章的 ' + group.phrases.length + ' 句卡片一起改到新标题下，练习进度不受影响。';
+    '会把这份内容的 ' + group.phrases.length + ' 句卡片一起改到新标题下，练习进度不受影响。';
   setRenameMsg('');
   byId('rename').hidden = false;
   const input = byId('rename-title');
@@ -4031,7 +4660,7 @@ async function saveRenameArticle() {
   const oldTitle = renamingArticle;
   const newTitle = normalizeArticleTitle(byId('rename-title').value);
   if (!newTitle) {
-    setRenameMsg('文章标题不能为空。', true);
+    setRenameMsg('标题不能为空。', true);
     byId('rename-title').focus();
     return;
   }
@@ -4049,7 +4678,7 @@ async function saveRenameArticle() {
     return;
   }
   if (customArticleGroups().some((g) => g.title === newTitle)) {
-    setRenameMsg('已经有同名的文章《' + newTitle + '》了，请换一个标题。', true);
+    setRenameMsg('已经有同名的内容《' + newTitle + '》了，请换一个标题。', true);
     return;
   }
   const btn = byId('rename-save');
@@ -4059,14 +4688,18 @@ async function saveRenameArticle() {
     hadTitle: Object.prototype.hasOwnProperty.call(p, 'articleTitle'),
     title: p.articleTitle,
   }));
+  const courseTargets = customCourses.filter((c) => c && normalizeArticleTitle(c.title) === oldTitle);
+  const previousCourseTitles = courseTargets.map((c) => c.title);
   try {
     targets.forEach((p) => { p.articleTitle = newTitle; });
+    courseTargets.forEach((c) => { c.title = newTitle; });
     await saveCustom();
   } catch (err) {
     previous.forEach(({ phrase, hadTitle, title }) => {
       if (hadTitle) phrase.articleTitle = title;
       else delete phrase.articleTitle;
     });
+    courseTargets.forEach((c, i) => { c.title = previousCourseTitles[i]; });
     btn.disabled = false;
     setRenameMsg('保存失败：' + err.message, true);
     return;
@@ -4149,17 +4782,7 @@ function bindLearnEvents() {
     const btn = e.target.closest('[data-rate]');
     if (btn) setLearnRate(btn.dataset.rate);
   });
-  byId('practice-record').addEventListener('click', () => {
-    if (practiceState.echoActive && practiceState.echoRec) {
-      try {
-        practiceState.echoRec.stop();
-      } catch (err) {
-        /* ignore */
-      }
-    } else {
-      startEcho();
-    }
-  });
+  byId('practice-record').addEventListener('click', stopEchoAndScore);
   byId('practice-retry').addEventListener('click', () => {
     renderCurrentPhrase();
   });
@@ -4228,6 +4851,9 @@ function bindLearnEvents() {
   byId('lib-article-rename').addEventListener('click', () => {
     openRenameArticle(learn.article);
   });
+  byId('lib-article-regen').addEventListener('click', () => {
+    regenerateArticleKnowledge(learn.article);
+  });
   byId('rename-close').addEventListener('click', closeRenameArticle);
   byId('rename-cancel').addEventListener('click', closeRenameArticle);
   byId('rename-save').addEventListener('click', saveRenameArticle);
@@ -4250,6 +4876,14 @@ function bindLearnEvents() {
   byId('import').addEventListener('click', (e) => {
     if (e.target === byId('import')) closeImport();
   });
+  Array.from(document.querySelectorAll('input[name="import-mode"]')).forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (!radio.checked) return;
+      importState.mode = radio.value === 'pick' ? 'pick' : 'ai';
+      applyImportMode();
+      if (!importState.busy) setImportMsg('import-msg', '');
+    });
+  });
   byId('import-file').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -4263,7 +4897,8 @@ function bindLearnEvents() {
     setImportMsg('import-msg', '正在读取…');
     try {
       importState.fileText = await importReadFile(file);
-      setImportMsg('import-msg', '已读取 ' + file.name + '，点「提取句子」继续。');
+      const action = importState.mode === 'pick' ? '提取句子' : 'AI 生成知识点和语句练习';
+      setImportMsg('import-msg', '已读取 ' + file.name + '，点「' + action + '」继续。');
     } catch (err) {
       setImportMsg('import-msg', '读取失败：' + err.message, true);
     }
