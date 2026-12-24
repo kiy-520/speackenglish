@@ -1,1 +1,308 @@
-{"version":1,"updatedAt":"2026-12-18T14:24:16.866Z","phrases":{"p001":{"status":"learning","stage":4,"attempts":9,"lastReview":"2026-12-06","nextReview":"2026-12-20","bestScore":100,"mistakes":0},"p002":{"status":"learning","stage":4,"attempts":11,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p003":{"status":"learning","stage":4,"attempts":10,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p004":{"status":"learning","stage":4,"attempts":12,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p005":{"status":"learning","stage":4,"attempts":10,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p006":{"status":"learning","stage":4,"attempts":8,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p007":{"status":"learning","stage":4,"attempts":15,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p008":{"status":"learning","stage":3,"attempts":18,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2026-12-25","mistakes":0},"p009":{"status":"learning","stage":3,"attempts":8,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"p010":{"status":"learning","stage":4,"attempts":19,"bestScore":100,"lastReview":"2026-12-18","nextReview":"2027-01-01","mistakes":0},"p011":{"status":"learning","stage":4,"attempts":10,"bestScore":100,"lastReview":"2026-12-10","nextReview":"2026-12-24","mistakes":0},"p012":{"status":"learning","stage":3,"attempts":10,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"p013":{"status":"learning","stage":3,"attempts":17,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"p014":{"status":"learning","stage":3,"attempts":17,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"p015":{"status":"learning","stage":3,"attempts":4,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"p016":{"status":"learning","stage":3,"attempts":8,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"p017":{"status":"learning","stage":3,"attempts":13,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-23","mistakes":0},"cmxbvwdib-0":{"status":"learning","stage":3,"attempts":13,"bestScore":94,"lastReview":"2026-12-18","nextReview":"2026-12-25","mistakes":0},"p018":{"status":"learning","stage":2,"attempts":3,"bestScore":100,"lastReview":"2026-12-16","nextReview":"2026-12-19","mistakes":0},"p019":{"status":"learning","stage":2,"attempts":6,"bestScore":100,"firstSeen":"2026-12-16","lastReview":"2026-12-18","nextReview":"2026-12-21","mistakes":0},"p020":{"status":"learning","stage":2,"attempts":5,"bestScore":100,"firstSeen":"2026-12-16","lastReview":"2026-12-18","nextReview":"2026-12-21","mistakes":0},"p021":{"status":"learning","stage":2,"attempts":10,"bestScore":94,"firstSeen":"2026-12-16","lastReview":"2026-12-16","nextReview":"2026-12-19","mistakes":0}},"days":{"2026-12-06":{"learned":6,"reviewed":5},"2026-12-07":{"learned":6,"reviewed":8},"2026-12-10":{"learned":4,"reviewed":14,"spoken":32},"2026-12-12":{"learned":1,"reviewed":4,"spoken":14},"2026-12-16":{"learned":3,"reviewed":9,"spoken":36},"2026-12-18":{"learned":0,"reviewed":11,"spoken":45}},"settings":{"dailyNew":5},"pron":{"words":{"i'll":{"count":8,"near":0,"miss":9,"last":"2026-12-16","phraseId":"p021"},"tests":{"count":6,"near":2,"miss":6,"last":"2026-12-16","phraseId":"p021"},"payment":{"count":3,"near":0,"miss":4,"last":"2026-12-16","phraseId":"p021"},"api":{"count":3,"near":0,"miss":4,"last":"2026-12-16","phraseId":"p021"},"today":{"count":3,"near":0,"miss":4,"last":"2026-12-16","phraseId":"p021"},"wrapped":{"count":1,"near":0,"miss":1,"last":"2026-12-16","phraseId":"p021"},"the":{"count":2,"near":0,"miss":3,"last":"2026-12-18","phraseId":"cmxbvwdib-0"},"returning":{"count":1,"near":0,"miss":1,"last":"2026-12-18","phraseId":"cmxbvwdib-0"},"lately":{"count":3,"near":0,"miss":3,"last":"2026-12-18","phraseId":"p007"}},"updatedAt":"2026-12-18T14:24:16.865Z"}}
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T14:24:16.866Z",
+  "phrases": {
+    "p001": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 9,
+      "lastReview": "2026-12-06",
+      "nextReview": "2026-12-20",
+      "bestScore": 100,
+      "mistakes": 0
+    },
+    "p002": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 11,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p003": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 10,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p004": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 12,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p005": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 10,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p006": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 8,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p007": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 15,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p008": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 18,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2026-12-25",
+      "mistakes": 0
+    },
+    "p009": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 8,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "p010": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 19,
+      "bestScore": 100,
+      "lastReview": "2026-12-18",
+      "nextReview": "2027-01-01",
+      "mistakes": 0
+    },
+    "p011": {
+      "status": "learning",
+      "stage": 4,
+      "attempts": 10,
+      "bestScore": 100,
+      "lastReview": "2026-12-10",
+      "nextReview": "2026-12-24",
+      "mistakes": 0
+    },
+    "p012": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 10,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "p013": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 17,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "p014": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 17,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "p015": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 4,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "p016": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 8,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "p017": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 13,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-23",
+      "mistakes": 0
+    },
+    "cmxbvwdib-0": {
+      "status": "learning",
+      "stage": 3,
+      "attempts": 13,
+      "bestScore": 94,
+      "lastReview": "2026-12-18",
+      "nextReview": "2026-12-25",
+      "mistakes": 0
+    },
+    "p018": {
+      "status": "learning",
+      "stage": 2,
+      "attempts": 3,
+      "bestScore": 100,
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-19",
+      "mistakes": 0
+    },
+    "p019": {
+      "status": "learning",
+      "stage": 2,
+      "attempts": 6,
+      "bestScore": 100,
+      "firstSeen": "2026-12-16",
+      "lastReview": "2026-12-18",
+      "nextReview": "2026-12-21",
+      "mistakes": 0
+    },
+    "p020": {
+      "status": "learning",
+      "stage": 2,
+      "attempts": 5,
+      "bestScore": 100,
+      "firstSeen": "2026-12-16",
+      "lastReview": "2026-12-18",
+      "nextReview": "2026-12-21",
+      "mistakes": 0
+    },
+    "p021": {
+      "status": "learning",
+      "stage": 2,
+      "attempts": 10,
+      "bestScore": 94,
+      "firstSeen": "2026-12-16",
+      "lastReview": "2026-12-16",
+      "nextReview": "2026-12-19",
+      "mistakes": 0
+    }
+  },
+  "days": {
+    "2026-12-06": {
+      "learned": 6,
+      "reviewed": 5
+    },
+    "2026-12-07": {
+      "learned": 6,
+      "reviewed": 8
+    },
+    "2026-12-10": {
+      "learned": 4,
+      "reviewed": 14,
+      "spoken": 32
+    },
+    "2026-12-12": {
+      "learned": 1,
+      "reviewed": 4,
+      "spoken": 14
+    },
+    "2026-12-16": {
+      "learned": 3,
+      "reviewed": 9,
+      "spoken": 36
+    },
+    "2026-12-18": {
+      "learned": 0,
+      "reviewed": 11,
+      "spoken": 45
+    }
+  },
+  "settings": {
+    "dailyNew": 5
+  },
+  "pron": {
+    "words": {
+      "i'll": {
+        "count": 8,
+        "near": 0,
+        "miss": 9,
+        "last": "2026-12-16",
+        "phraseId": "p021"
+      },
+      "tests": {
+        "count": 6,
+        "near": 2,
+        "miss": 6,
+        "last": "2026-12-16",
+        "phraseId": "p021"
+      },
+      "payment": {
+        "count": 3,
+        "near": 0,
+        "miss": 4,
+        "last": "2026-12-16",
+        "phraseId": "p021"
+      },
+      "api": {
+        "count": 3,
+        "near": 0,
+        "miss": 4,
+        "last": "2026-12-16",
+        "phraseId": "p021"
+      },
+      "today": {
+        "count": 3,
+        "near": 0,
+        "miss": 4,
+        "last": "2026-12-16",
+        "phraseId": "p021"
+      },
+      "wrapped": {
+        "count": 1,
+        "near": 0,
+        "miss": 1,
+        "last": "2026-12-16",
+        "phraseId": "p021"
+      },
+      "the": {
+        "count": 2,
+        "near": 0,
+        "miss": 3,
+        "last": "2026-12-18",
+        "phraseId": "cmxbvwdib-0"
+      },
+      "returning": {
+        "count": 1,
+        "near": 0,
+        "miss": 1,
+        "last": "2026-12-18",
+        "phraseId": "cmxbvwdib-0"
+      },
+      "lately": {
+        "count": 3,
+        "near": 0,
+        "miss": 3,
+        "last": "2026-12-18",
+        "phraseId": "p007"
+      }
+    },
+    "updatedAt": "2026-12-18T14:24:16.865Z"
+  }
+}

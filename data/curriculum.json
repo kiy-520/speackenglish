@@ -21,9 +21,27 @@
               "zh": "抱歉，你能再说一遍吗？",
               "scene": "没听清对方，请对方重复",
               "knowledge": [
-                { "type": "grammar", "title": "Could you + 动词原形", "explain": "礼貌请求句式，比 Can you 更委婉。could 后面永远用动词原形，不加 s，也不用过去式。", "example": "Could you help me with this box?", "exampleZh": "你能帮我搬一下这个箱子吗？" },
-                { "type": "collocation", "title": "say that again", "explain": "请人重复的固定说法，也可以说 Could you say that one more time?，意思一样。", "example": "Sorry, could you say that again? I didn't catch it.", "exampleZh": "抱歉，你能再说一遍吗？我刚才没听清。" },
-                { "type": "usage", "title": "没听清时的开场", "explain": "先用 Sorry 缓和一下，再说请求，比直接重复更自然。也可以说 Sorry, I missed that.", "example": "Sorry, I missed the last part.", "exampleZh": "抱歉，我漏掉了最后一部分。" }
+                {
+                  "type": "grammar",
+                  "title": "Could you + 动词原形",
+                  "explain": "礼貌请求句式，比 Can you 更委婉。could 后面永远用动词原形，不加 s，也不用过去式。",
+                  "example": "Could you help me with this box?",
+                  "exampleZh": "你能帮我搬一下这个箱子吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "say that again",
+                  "explain": "请人重复的固定说法，也可以说 Could you say that one more time?，意思一样。",
+                  "example": "Sorry, could you say that again? I didn't catch it.",
+                  "exampleZh": "抱歉，你能再说一遍吗？我刚才没听清。"
+                },
+                {
+                  "type": "usage",
+                  "title": "没听清时的开场",
+                  "explain": "先用 Sorry 缓和一下，再说请求，比直接重复更自然。也可以说 Sorry, I missed that.",
+                  "example": "Sorry, I missed the last part.",
+                  "exampleZh": "抱歉，我漏掉了最后一部分。"
+                }
               ]
             },
             {
@@ -32,9 +50,27 @@
               "zh": "你能说得慢一点吗？",
               "scene": "对方语速太快，请放慢",
               "knowledge": [
-                { "type": "grammar", "title": "a little + 比较级", "explain": "a little slower 表示“稍微慢一点”。a little 修饰比较级，表示程度；不能修饰原级。", "example": "Could you walk a little faster?", "exampleZh": "你能走快一点吗？" },
-                { "type": "usage", "title": "slower 与 more slowly", "explain": "口语里说 speak slower 很自然；书面语更规范的说法是 speak more slowly。", "example": "Could you speak more slowly, please?", "exampleZh": "请你说慢一点好吗？" },
-                { "type": "collocation", "title": "slow down", "explain": "更简单的请对方放慢：Could you slow down a bit? 适合口语。", "example": "Could you slow down a bit? I'm taking notes.", "exampleZh": "你能放慢一点吗？我在做笔记。" }
+                {
+                  "type": "grammar",
+                  "title": "a little + 比较级",
+                  "explain": "a little slower 表示“稍微慢一点”。a little 修饰比较级，表示程度；不能修饰原级。",
+                  "example": "Could you walk a little faster?",
+                  "exampleZh": "你能走快一点吗？"
+                },
+                {
+                  "type": "usage",
+                  "title": "slower 与 more slowly",
+                  "explain": "口语里说 speak slower 很自然；书面语更规范的说法是 speak more slowly。",
+                  "example": "Could you speak more slowly, please?",
+                  "exampleZh": "请你说慢一点好吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "slow down",
+                  "explain": "更简单的请对方放慢：Could you slow down a bit? 适合口语。",
+                  "example": "Could you slow down a bit? I'm taking notes.",
+                  "exampleZh": "你能放慢一点吗？我在做笔记。"
+                }
               ]
             },
             {
@@ -43,9 +79,27 @@
               "zh": "我不太确定我理解了，你能解释一下吗？",
               "scene": "没听懂，请对方解释",
               "knowledge": [
-                { "type": "grammar", "title": "I'm not sure (that) + 从句", "explain": "口语中 that 可以省略：I'm not sure I understand。从句用陈述语序。", "example": "I'm not sure I follow you.", "exampleZh": "我不太确定我听懂了你的意思。" },
-                { "type": "usage", "title": "先示弱再请求", "explain": "用“不太确定”开场，给对方留余地，也给自己争取思考时间，比 I don't understand 客气。", "example": "I'm not sure I get it — can you explain?", "exampleZh": "我不太确定我明白了——你能解释一下吗？" },
-                { "type": "collocation", "title": "explain sth to sb", "explain": "explain 后面不能接双宾语：说 explain that to me，不说 explain me that。", "example": "Could you explain this rule to me?", "exampleZh": "你能给我解释一下这条规则吗？" }
+                {
+                  "type": "grammar",
+                  "title": "I'm not sure (that) + 从句",
+                  "explain": "口语中 that 可以省略：I'm not sure I understand。从句用陈述语序。",
+                  "example": "I'm not sure I follow you.",
+                  "exampleZh": "我不太确定我听懂了你的意思。"
+                },
+                {
+                  "type": "usage",
+                  "title": "先示弱再请求",
+                  "explain": "用“不太确定”开场，给对方留余地，也给自己争取思考时间，比 I don't understand 客气。",
+                  "example": "I'm not sure I get it — can you explain?",
+                  "exampleZh": "我不太确定我明白了——你能解释一下吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "explain sth to sb",
+                  "explain": "explain 后面不能接双宾语：说 explain that to me，不说 explain me that。",
+                  "example": "Could you explain this rule to me?",
+                  "exampleZh": "你能给我解释一下这条规则吗？"
+                }
               ]
             },
             {
@@ -54,9 +108,27 @@
               "zh": "让我试着用英语说说看。",
               "scene": "想不出词，需要时间组织语言",
               "knowledge": [
-                { "type": "grammar", "title": "let sb do sth", "explain": "Let me + 动词原形，表示“让我来做”。let 后面不加 to。", "example": "Let me check the schedule.", "exampleZh": "让我看一下日程安排。" },
-                { "type": "grammar", "title": "try to do sth", "explain": "try to do 表示努力尝试做某事；try doing 是“试试看某个方法”，意思不同。", "example": "I tried to call you, but you were busy.", "exampleZh": "我给你打过电话，但当时你在忙。" },
-                { "type": "usage", "title": "卡词时的缓冲句", "explain": "想不出词时可以先用 Let me think for a second. 或 How do I put this? 争取几秒思考时间。", "example": "Let me think for a second.", "exampleZh": "让我想一下。" }
+                {
+                  "type": "grammar",
+                  "title": "let sb do sth",
+                  "explain": "Let me + 动词原形，表示“让我来做”。let 后面不加 to。",
+                  "example": "Let me check the schedule.",
+                  "exampleZh": "让我看一下日程安排。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "try to do sth",
+                  "explain": "try to do 表示努力尝试做某事；try doing 是“试试看某个方法”，意思不同。",
+                  "example": "I tried to call you, but you were busy.",
+                  "exampleZh": "我给你打过电话，但当时你在忙。"
+                },
+                {
+                  "type": "usage",
+                  "title": "卡词时的缓冲句",
+                  "explain": "想不出词时可以先用 Let me think for a second. 或 How do I put this? 争取几秒思考时间。",
+                  "example": "Let me think for a second.",
+                  "exampleZh": "让我想一下。"
+                }
               ]
             },
             {
@@ -65,9 +137,27 @@
               "zh": "这个词怎么读？",
               "scene": "不会读某个单词",
               "knowledge": [
-                { "type": "grammar", "title": "How do you + 动词原形", "explain": "问“怎么做”的疑问句结构：How do you pronounce...？也可以用 How do you spell...？", "example": "How do you spell your name?", "exampleZh": "你的名字怎么拼写？" },
-                { "type": "collocation", "title": "pronounce a word", "explain": "动词是 pronounce，名词是 pronunciation，注意拼写和发音都不同。", "example": "The word \"schedule\" is hard to pronounce.", "exampleZh": "“schedule”这个词很难发音。" },
-                { "type": "usage", "title": "请对方读一遍", "explain": "想听真人发音，可以说 Could you say it for me? 或 Could you read it aloud?", "example": "Could you read this sentence aloud?", "exampleZh": "你能把这句话大声读出来吗？" }
+                {
+                  "type": "grammar",
+                  "title": "How do you + 动词原形",
+                  "explain": "问“怎么做”的疑问句结构：How do you pronounce...？也可以用 How do you spell...？",
+                  "example": "How do you spell your name?",
+                  "exampleZh": "你的名字怎么拼写？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "pronounce a word",
+                  "explain": "动词是 pronounce，名词是 pronunciation，注意拼写和发音都不同。",
+                  "example": "The word \"schedule\" is hard to pronounce.",
+                  "exampleZh": "“schedule”这个词很难发音。"
+                },
+                {
+                  "type": "usage",
+                  "title": "请对方读一遍",
+                  "explain": "想听真人发音，可以说 Could you say it for me? 或 Could you read it aloud?",
+                  "example": "Could you read this sentence aloud?",
+                  "exampleZh": "你能把这句话大声读出来吗？"
+                }
               ]
             }
           ]
@@ -93,9 +183,27 @@
               "zh": "最近怎么样？／还好吗？",
               "scene": "熟人见面打招呼",
               "knowledge": [
-                { "type": "usage", "title": "最常用的随口寒暄", "explain": "相当于 How are you，但更随意。常见回答：Not bad. / Pretty good. / Can't complain.", "example": "Hey, how's it going? — Pretty good, thanks.", "exampleZh": "嘿，最近怎么样？——挺好的，谢谢。" },
-                { "type": "grammar", "title": "How's = How is", "explain": "How's 是 How is 的缩写；going 在这里是固定说法，不是真的问“去哪里”。", "example": "How's it going with your new job?", "exampleZh": "你的新工作进展怎么样？" },
-                { "type": "usage", "title": "别和问去向混淆", "explain": "How's it going 是问候近况；Where are you going 才是问“你去哪”。", "example": "How's it going? — Can't complain.", "exampleZh": "最近怎么样？——还行吧，没什么可抱怨的。" }
+                {
+                  "type": "usage",
+                  "title": "最常用的随口寒暄",
+                  "explain": "相当于 How are you，但更随意。常见回答：Not bad. / Pretty good. / Can't complain.",
+                  "example": "Hey, how's it going? — Pretty good, thanks.",
+                  "exampleZh": "嘿，最近怎么样？——挺好的，谢谢。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "How's = How is",
+                  "explain": "How's 是 How is 的缩写；going 在这里是固定说法，不是真的问“去哪里”。",
+                  "example": "How's it going with your new job?",
+                  "exampleZh": "你的新工作进展怎么样？"
+                },
+                {
+                  "type": "usage",
+                  "title": "别和问去向混淆",
+                  "explain": "How's it going 是问候近况；Where are you going 才是问“你去哪”。",
+                  "example": "How's it going? — Can't complain.",
+                  "exampleZh": "最近怎么样？——还行吧，没什么可抱怨的。"
+                }
               ]
             },
             {
@@ -104,9 +212,27 @@
               "zh": "我最近挺忙的，不过状态不错。",
               "scene": "回答近况",
               "knowledge": [
-                { "type": "grammar", "title": "have been + 形容词／doing", "explain": "I've been busy 表示“最近一直很忙”，强调从过去持续到现在。", "example": "She's been tired all week.", "exampleZh": "她这一整周都很累。" },
-                { "type": "collocation", "title": "lately 与现在完成时", "explain": "lately = 最近，多和完成时连用；pretty 在这里是副词“相当”，不是“漂亮”。", "example": "I've been sleeping badly lately.", "exampleZh": "我最近一直睡不好。" },
-                { "type": "collocation", "title": "be doing well", "explain": "表示状态不错、进展顺利；也可以说 Things are going well.", "example": "The project is doing well so far.", "exampleZh": "到目前为止，项目进展顺利。" }
+                {
+                  "type": "grammar",
+                  "title": "have been + 形容词／doing",
+                  "explain": "I've been busy 表示“最近一直很忙”，强调从过去持续到现在。",
+                  "example": "She's been tired all week.",
+                  "exampleZh": "她这一整周都很累。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "lately 与现在完成时",
+                  "explain": "lately = 最近，多和完成时连用；pretty 在这里是副词“相当”，不是“漂亮”。",
+                  "example": "I've been sleeping badly lately.",
+                  "exampleZh": "我最近一直睡不好。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "be doing well",
+                  "explain": "表示状态不错、进展顺利；也可以说 Things are going well.",
+                  "example": "The project is doing well so far.",
+                  "exampleZh": "到目前为止，项目进展顺利。"
+                }
               ]
             }
           ]
@@ -121,9 +247,27 @@
               "zh": "我上午在补邮件、规划这一周。",
               "scene": "描述今天做了什么",
               "knowledge": [
-                { "type": "grammar", "title": "spend time doing sth", "explain": "spend 后面接动名词：spent the morning catching up / planning，不用 to do。", "example": "I spent an hour cleaning my desk.", "exampleZh": "我花了一个小时收拾书桌。" },
-                { "type": "collocation", "title": "catch up on sth", "explain": "补上落下的东西：catch up on emails 补邮件，catch up on sleep 补觉。", "example": "I need to catch up on some reading.", "exampleZh": "我得补一补落下的阅读了。" },
-                { "type": "collocation", "title": "plan one's week", "explain": "规划一周用 plan my week；plan for 更强调“为……做准备”。", "example": "I usually plan my week on Sunday evening.", "exampleZh": "我通常在周日晚上规划下一周。" }
+                {
+                  "type": "grammar",
+                  "title": "spend time doing sth",
+                  "explain": "spend 后面接动名词：spent the morning catching up / planning，不用 to do。",
+                  "example": "I spent an hour cleaning my desk.",
+                  "exampleZh": "我花了一个小时收拾书桌。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "catch up on sth",
+                  "explain": "补上落下的东西：catch up on emails 补邮件，catch up on sleep 补觉。",
+                  "example": "I need to catch up on some reading.",
+                  "exampleZh": "我得补一补落下的阅读了。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "plan one's week",
+                  "explain": "规划一周用 plan my week；plan for 更强调“为……做准备”。",
+                  "example": "I usually plan my week on Sunday evening.",
+                  "exampleZh": "我通常在周日晚上规划下一周。"
+                }
               ]
             },
             {
@@ -132,9 +276,27 @@
               "zh": "我最近在学做饭，挺有意思的。",
               "scene": "聊最近的新鲜事",
               "knowledge": [
-                { "type": "grammar", "title": "现在完成进行时 have been doing", "explain": "表示“最近一直在做某事”，强调过程，往往还在继续。", "example": "I've been practicing English every day.", "exampleZh": "我每天都在练习英语。" },
-                { "type": "collocation", "title": "learn to do sth", "explain": "学做某事：learn to cook / swim / drive；后面接动词原形。", "example": "She's learning to play the guitar.", "exampleZh": "她在学弹吉他。" },
-                { "type": "usage", "title": "it's been fun", "explain": "用来评价一段经历“挺有意思”，也可以说 It's been great / tough.", "example": "The trip was tiring, but it's been fun.", "exampleZh": "这趟旅行很累，但一直很有趣。" }
+                {
+                  "type": "grammar",
+                  "title": "现在完成进行时 have been doing",
+                  "explain": "表示“最近一直在做某事”，强调过程，往往还在继续。",
+                  "example": "I've been practicing English every day.",
+                  "exampleZh": "我每天都在练习英语。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "learn to do sth",
+                  "explain": "学做某事：learn to cook / swim / drive；后面接动词原形。",
+                  "example": "She's learning to play the guitar.",
+                  "exampleZh": "她在学弹吉他。"
+                },
+                {
+                  "type": "usage",
+                  "title": "it's been fun",
+                  "explain": "用来评价一段经历“挺有意思”，也可以说 It's been great / tough.",
+                  "example": "The trip was tiring, but it's been fun.",
+                  "exampleZh": "这趟旅行很累，但一直很有趣。"
+                }
               ]
             }
           ]
@@ -149,9 +311,27 @@
               "zh": "我最近迷上了摄影。",
               "scene": "聊聊兴趣爱好",
               "knowledge": [
-                { "type": "collocation", "title": "be into sth", "explain": "口语里表示“对……很感兴趣、很着迷”，可以用 really / very into 加强语气。", "example": "He's really into jazz these days.", "exampleZh": "他最近非常迷爵士乐。" },
-                { "type": "usage", "title": "these days", "explain": "these days = 近来、如今，常配一般现在时；不是逐日计算的“这些天”。", "example": "I hardly watch TV these days.", "exampleZh": "我最近几乎不看电视。" },
-                { "type": "grammar", "title": "photography 相关词", "explain": "photography 摄影；photographer 摄影师；photograph 照片（也可作动词）。", "example": "She studied photography in college.", "exampleZh": "她大学学的是摄影。" }
+                {
+                  "type": "collocation",
+                  "title": "be into sth",
+                  "explain": "口语里表示“对……很感兴趣、很着迷”，可以用 really / very into 加强语气。",
+                  "example": "He's really into jazz these days.",
+                  "exampleZh": "他最近非常迷爵士乐。"
+                },
+                {
+                  "type": "usage",
+                  "title": "these days",
+                  "explain": "these days = 近来、如今，常配一般现在时；不是逐日计算的“这些天”。",
+                  "example": "I hardly watch TV these days.",
+                  "exampleZh": "我最近几乎不看电视。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "photography 相关词",
+                  "explain": "photography 摄影；photographer 摄影师；photograph 照片（也可作动词）。",
+                  "example": "She studied photography in college.",
+                  "exampleZh": "她大学学的是摄影。"
+                }
               ]
             },
             {
@@ -160,9 +340,27 @@
               "zh": "今晚我宁愿待在家，也不想出门。",
               "scene": "表达偏好和选择",
               "knowledge": [
-                { "type": "grammar", "title": "would rather A than B", "explain": "A 和 B 都用动词原形：rather stay than go。表示“宁愿 A 不愿 B”。", "example": "I'd rather walk than take a taxi.", "exampleZh": "我宁愿走路也不愿坐出租车。" },
-                { "type": "collocation", "title": "stay in vs go out", "explain": "stay in 待在家里；go out 出门社交。两个固定说法，别加 home 或 outside。", "example": "We stayed in and watched a movie.", "exampleZh": "我们待在家里看了一部电影。" },
-                { "type": "usage", "title": "I'd rather 的否定", "explain": "I'd = I would；否定说 I'd rather not go，而不是 I'd rather don't go。", "example": "I'd rather not talk about it.", "exampleZh": "我宁愿不谈这件事。" }
+                {
+                  "type": "grammar",
+                  "title": "would rather A than B",
+                  "explain": "A 和 B 都用动词原形：rather stay than go。表示“宁愿 A 不愿 B”。",
+                  "example": "I'd rather walk than take a taxi.",
+                  "exampleZh": "我宁愿走路也不愿坐出租车。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "stay in vs go out",
+                  "explain": "stay in 待在家里；go out 出门社交。两个固定说法，别加 home 或 outside。",
+                  "example": "We stayed in and watched a movie.",
+                  "exampleZh": "我们待在家里看了一部电影。"
+                },
+                {
+                  "type": "usage",
+                  "title": "I'd rather 的否定",
+                  "explain": "I'd = I would；否定说 I'd rather not go，而不是 I'd rather don't go。",
+                  "example": "I'd rather not talk about it.",
+                  "exampleZh": "我宁愿不谈这件事。"
+                }
               ]
             },
             {
@@ -171,9 +369,27 @@
               "zh": "这周末你有空吗？",
               "scene": "约人见面",
               "knowledge": [
-                { "type": "collocation", "title": "be free", "explain": "be free 表示“有空”，比 Do you have time 更日常。", "example": "Are you free for lunch tomorrow?", "exampleZh": "你明天有空一起吃午饭吗？" },
-                { "type": "usage", "title": "sometime vs sometimes", "explain": "sometime 某个时候（时间点）；sometimes 有时（频率），别写混。", "example": "Let's meet sometime next week.", "exampleZh": "我们下周找个时间见面吧。" },
-                { "type": "collocation", "title": "this weekend", "explain": "这周末直接说 this weekend，前面不加 on 或 at。", "example": "What are you doing this weekend?", "exampleZh": "你这个周末打算做什么？" }
+                {
+                  "type": "collocation",
+                  "title": "be free",
+                  "explain": "be free 表示“有空”，比 Do you have time 更日常。",
+                  "example": "Are you free for lunch tomorrow?",
+                  "exampleZh": "你明天有空一起吃午饭吗？"
+                },
+                {
+                  "type": "usage",
+                  "title": "sometime vs sometimes",
+                  "explain": "sometime 某个时候（时间点）；sometimes 有时（频率），别写混。",
+                  "example": "Let's meet sometime next week.",
+                  "exampleZh": "我们下周找个时间见面吧。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "this weekend",
+                  "explain": "这周末直接说 this weekend，前面不加 on 或 at。",
+                  "example": "What are you doing this weekend?",
+                  "exampleZh": "你这个周末打算做什么？"
+                }
               ]
             }
           ]
@@ -188,9 +404,27 @@
               "zh": "你能把链接发我一下吗？",
               "scene": "请同事发文件或链接",
               "knowledge": [
-                { "type": "grammar", "title": "Would you mind + doing", "explain": "mind 后面接动名词：mind sending，不能用 to send。", "example": "Would you mind closing the window?", "exampleZh": "你介意把窗户关上吗？" },
-                { "type": "usage", "title": "答应时要回答 No", "explain": "问“你介意吗”，不介意才答应：No problem. / Not at all. 千万别答 Yes，那等于说“我介意”。", "example": "Would you mind waiting? — Not at all.", "exampleZh": "你介意等一下吗？——完全不介意。" },
-                { "type": "collocation", "title": "send sb sth", "explain": "send 可以接双宾语：send me the link = send the link to me。", "example": "Could you send me the file?", "exampleZh": "你能把文件发给我吗？" }
+                {
+                  "type": "grammar",
+                  "title": "Would you mind + doing",
+                  "explain": "mind 后面接动名词：mind sending，不能用 to send。",
+                  "example": "Would you mind closing the window?",
+                  "exampleZh": "你介意把窗户关上吗？"
+                },
+                {
+                  "type": "usage",
+                  "title": "答应时要回答 No",
+                  "explain": "问“你介意吗”，不介意才答应：No problem. / Not at all. 千万别答 Yes，那等于说“我介意”。",
+                  "example": "Would you mind waiting? — Not at all.",
+                  "exampleZh": "你介意等一下吗？——完全不介意。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "send sb sth",
+                  "explain": "send 可以接双宾语：send me the link = send the link to me。",
+                  "example": "Could you send me the file?",
+                  "exampleZh": "你能把文件发给我吗？"
+                }
               ]
             },
             {
@@ -199,9 +433,27 @@
               "zh": "太感谢了，真的很感谢你的帮助。",
               "scene": "真诚感谢别人",
               "knowledge": [
-                { "type": "collocation", "title": "appreciate + 名词／动名词", "explain": "appreciate your help / appreciate it。不说 appreciate you to help。", "example": "I really appreciate your patience.", "exampleZh": "非常感谢你的耐心。" },
-                { "type": "usage", "title": "Thanks a lot", "explain": "口语感谢，比 Thank you 更随意热情；正式场合可用 I really appreciate it。", "example": "Thanks a lot for the ride!", "exampleZh": "非常感谢你载我一程！" },
-                { "type": "grammar", "title": "加深感谢程度", "explain": "really / truly appreciate 能加深语气；appreciate 本身已正式，不必再加 very much。", "example": "I truly appreciate everything you've done.", "exampleZh": "我由衷感谢你所做的一切。" }
+                {
+                  "type": "collocation",
+                  "title": "appreciate + 名词／动名词",
+                  "explain": "appreciate your help / appreciate it。不说 appreciate you to help。",
+                  "example": "I really appreciate your patience.",
+                  "exampleZh": "非常感谢你的耐心。"
+                },
+                {
+                  "type": "usage",
+                  "title": "Thanks a lot",
+                  "explain": "口语感谢，比 Thank you 更随意热情；正式场合可用 I really appreciate it。",
+                  "example": "Thanks a lot for the ride!",
+                  "exampleZh": "非常感谢你载我一程！"
+                },
+                {
+                  "type": "grammar",
+                  "title": "加深感谢程度",
+                  "explain": "really / truly appreciate 能加深语气；appreciate 本身已正式，不必再加 very much。",
+                  "example": "I truly appreciate everything you've done.",
+                  "exampleZh": "我由衷感谢你所做的一切。"
+                }
               ]
             },
             {
@@ -210,9 +462,27 @@
               "zh": "抱歉让你久等了。",
               "scene": "迟到或让人等候时",
               "knowledge": [
-                { "type": "grammar", "title": "keep sb doing sth", "explain": "keep + 宾语 + 现在分词：keep you waiting 让你一直等。", "example": "Sorry to keep you waiting so long.", "exampleZh": "抱歉让你等了这么久。" },
-                { "type": "usage", "title": "sorry to do sth", "explain": "为将要做或刚做的事道歉：Sorry to bother you. / Sorry to interrupt.", "example": "Sorry to interrupt, but this is urgent.", "exampleZh": "抱歉打断一下，但这件事很紧急。" },
-                { "type": "collocation", "title": "wait for sb/sth", "explain": "等待某人或某物用 wait for；不能说 wait sb。", "example": "I've been waiting for the bus for ten minutes.", "exampleZh": "我已经等公交车等了十分钟了。" }
+                {
+                  "type": "grammar",
+                  "title": "keep sb doing sth",
+                  "explain": "keep + 宾语 + 现在分词：keep you waiting 让你一直等。",
+                  "example": "Sorry to keep you waiting so long.",
+                  "exampleZh": "抱歉让你等了这么久。"
+                },
+                {
+                  "type": "usage",
+                  "title": "sorry to do sth",
+                  "explain": "为将要做或刚做的事道歉：Sorry to bother you. / Sorry to interrupt.",
+                  "example": "Sorry to interrupt, but this is urgent.",
+                  "exampleZh": "抱歉打断一下，但这件事很紧急。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "wait for sb/sth",
+                  "explain": "等待某人或某物用 wait for；不能说 wait sb。",
+                  "example": "I've been waiting for the bus for ten minutes.",
+                  "exampleZh": "我已经等公交车等了十分钟了。"
+                }
               ]
             }
           ]
@@ -238,9 +508,27 @@
               "zh": "我觉得这要看天气。",
               "scene": "表达观点，说明条件",
               "knowledge": [
-                { "type": "collocation", "title": "depend on", "explain": "取决于，on 不能换成 of；也可以单独说 It depends.", "example": "The price depends on the size.", "exampleZh": "价格取决于尺寸。" },
-                { "type": "grammar", "title": "I think + 从句", "explain": "口语里 that 常省略：I think it depends...，从句用陈述语序。", "example": "I think we should wait.", "exampleZh": "我觉得我们应该等一等。" },
-                { "type": "usage", "title": "留余地的表达", "explain": "It depends / That depends 表示“看情况”，避免把话说绝对。", "example": "Are you coming? — It depends on my schedule.", "exampleZh": "你来吗？——要看我的日程安排。" }
+                {
+                  "type": "collocation",
+                  "title": "depend on",
+                  "explain": "取决于，on 不能换成 of；也可以单独说 It depends.",
+                  "example": "The price depends on the size.",
+                  "exampleZh": "价格取决于尺寸。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "I think + 从句",
+                  "explain": "口语里 that 常省略：I think it depends...，从句用陈述语序。",
+                  "example": "I think we should wait.",
+                  "exampleZh": "我觉得我们应该等一等。"
+                },
+                {
+                  "type": "usage",
+                  "title": "留余地的表达",
+                  "explain": "It depends / That depends 表示“看情况”，避免把话说绝对。",
+                  "example": "Are you coming? — It depends on my schedule.",
+                  "exampleZh": "你来吗？——要看我的日程安排。"
+                }
               ]
             },
             {
@@ -249,9 +537,27 @@
               "zh": "我明白你的意思，不过我觉得值得一试。",
               "scene": "委婉表达不同意见",
               "knowledge": [
-                { "type": "collocation", "title": "see sb's point", "explain": "理解某人的观点；先肯定对方再转折，语气更礼貌。", "example": "I see your point, but I still have concerns.", "exampleZh": "我明白你的意思，但我仍然有些顾虑。" },
-                { "type": "grammar", "title": "be worth doing", "explain": "worth 后面接动名词：worth trying，不用 worth to try。", "example": "This book is worth reading.", "exampleZh": "这本书值得一读。" },
-                { "type": "usage", "title": "I'd say", "explain": "委婉表达看法，“我会说／我觉得”，比 I think 更口语、更柔和。", "example": "I'd say it's a bit too early.", "exampleZh": "我觉得现在有点太早了。" }
+                {
+                  "type": "collocation",
+                  "title": "see sb's point",
+                  "explain": "理解某人的观点；先肯定对方再转折，语气更礼貌。",
+                  "example": "I see your point, but I still have concerns.",
+                  "exampleZh": "我明白你的意思，但我仍然有些顾虑。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "be worth doing",
+                  "explain": "worth 后面接动名词：worth trying，不用 worth to try。",
+                  "example": "This book is worth reading.",
+                  "exampleZh": "这本书值得一读。"
+                },
+                {
+                  "type": "usage",
+                  "title": "I'd say",
+                  "explain": "委婉表达看法，“我会说／我觉得”，比 I think 更口语、更柔和。",
+                  "example": "I'd say it's a bit too early.",
+                  "exampleZh": "我觉得现在有点太早了。"
+                }
               ]
             },
             {
@@ -260,9 +566,27 @@
               "zh": "这对我来说讲得通，我理解。",
               "scene": "表示理解或同意",
               "knowledge": [
-                { "type": "collocation", "title": "make sense to sb", "explain": "让某人觉得合理、能理解。That makes sense 也可以单独说。", "example": "It makes sense to me now.", "exampleZh": "我现在明白它的意思了。" },
-                { "type": "usage", "title": "表示理解或同意", "explain": "比 I understand 更自然；听完解释可以说 That makes sense — thanks.", "example": "Ah, that makes sense — thanks for explaining.", "exampleZh": "啊，原来如此——谢谢你的解释。" },
-                { "type": "collocation", "title": "否定形式", "explain": "觉得说不通：That doesn't make sense. / It makes no sense.", "example": "This sentence doesn't make sense.", "exampleZh": "这句话讲不通。" }
+                {
+                  "type": "collocation",
+                  "title": "make sense to sb",
+                  "explain": "让某人觉得合理、能理解。That makes sense 也可以单独说。",
+                  "example": "It makes sense to me now.",
+                  "exampleZh": "我现在明白它的意思了。"
+                },
+                {
+                  "type": "usage",
+                  "title": "表示理解或同意",
+                  "explain": "比 I understand 更自然；听完解释可以说 That makes sense — thanks.",
+                  "example": "Ah, that makes sense — thanks for explaining.",
+                  "exampleZh": "啊，原来如此——谢谢你的解释。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "否定形式",
+                  "explain": "觉得说不通：That doesn't make sense. / It makes no sense.",
+                  "example": "This sentence doesn't make sense.",
+                  "exampleZh": "这句话讲不通。"
+                }
               ]
             }
           ]
@@ -277,9 +601,27 @@
               "zh": "我们何不从简单的开始？",
               "scene": "提出建议",
               "knowledge": [
-                { "type": "grammar", "title": "Why don't we + 动词原形", "explain": "用问句形式提建议，比 Let's 更给对方商量余地。", "example": "Why don't we take a short break?", "exampleZh": "我们为什么不休息一会儿呢？" },
-                { "type": "collocation", "title": "start with", "explain": "从……开始：start with the basics 从基础开始。", "example": "Let's start with a quick review.", "exampleZh": "我们先快速复习一下吧。" },
-                { "type": "usage", "title": "其他建议句式", "explain": "How about doing...? / Maybe we could... 也都是常见的委婉建议。", "example": "How about starting with an easy example?", "exampleZh": "从一个简单的例子开始怎么样？" }
+                {
+                  "type": "grammar",
+                  "title": "Why don't we + 动词原形",
+                  "explain": "用问句形式提建议，比 Let's 更给对方商量余地。",
+                  "example": "Why don't we take a short break?",
+                  "exampleZh": "我们为什么不休息一会儿呢？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "start with",
+                  "explain": "从……开始：start with the basics 从基础开始。",
+                  "example": "Let's start with a quick review.",
+                  "exampleZh": "我们先快速复习一下吧。"
+                },
+                {
+                  "type": "usage",
+                  "title": "其他建议句式",
+                  "explain": "How about doing...? / Maybe we could... 也都是常见的委婉建议。",
+                  "example": "How about starting with an easy example?",
+                  "exampleZh": "从一个简单的例子开始怎么样？"
+                }
               ]
             },
             {
@@ -288,9 +630,27 @@
               "zh": "你怎么看居家办公？",
               "scene": "征询对方看法",
               "knowledge": [
-                { "type": "grammar", "title": "What do you think about + 名词／doing", "explain": "问看法用 What do you think about...，不能说 How do you think about...", "example": "What do you think about this plan?", "exampleZh": "你觉得这个计划怎么样？" },
-                { "type": "collocation", "title": "work from home", "explain": "居家办公，常缩写为 WFH。", "example": "I usually work from home on Fridays.", "exampleZh": "我通常周五在家办公。" },
-                { "type": "usage", "title": "回答看法", "explain": "简单回答可用 I think it's great. / I'm not sure about it.", "example": "What do you think about the new design? — I like it.", "exampleZh": "你觉得新设计怎么样？——我喜欢。" }
+                {
+                  "type": "grammar",
+                  "title": "What do you think about + 名词／doing",
+                  "explain": "问看法用 What do you think about...，不能说 How do you think about...",
+                  "example": "What do you think about this plan?",
+                  "exampleZh": "你觉得这个计划怎么样？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "work from home",
+                  "explain": "居家办公，常缩写为 WFH。",
+                  "example": "I usually work from home on Fridays.",
+                  "exampleZh": "我通常周五在家办公。"
+                },
+                {
+                  "type": "usage",
+                  "title": "回答看法",
+                  "explain": "简单回答可用 I think it's great. / I'm not sure about it.",
+                  "example": "What do you think about the new design? — I like it.",
+                  "exampleZh": "你觉得新设计怎么样？——我喜欢。"
+                }
               ]
             }
           ]
@@ -316,9 +676,27 @@
               "zh": "昨天我完成了支付接口，今天开始写测试。",
               "scene": "每日站会汇报进度",
               "knowledge": [
-                { "type": "collocation", "title": "wrap up", "explain": "收尾、完成。比 finish 更有“把尾巴处理干净”的感觉。", "example": "Let's wrap up the meeting by five.", "exampleZh": "我们在五点前结束会议吧。" },
-                { "type": "collocation", "title": "start on sth", "explain": "着手做某事：start on the tests 开始做测试。", "example": "I'll start on the report tomorrow.", "exampleZh": "我明天开始写这份报告。" },
-                { "type": "usage", "title": "站会三句模板", "explain": "Yesterday I... / Today I'll... / My blocker is... 三句讲清，别展开细节。", "example": "Yesterday I fixed two bugs. Today I'll review the PR.", "exampleZh": "昨天我修了两个 bug，今天我要审查这个 PR。" }
+                {
+                  "type": "collocation",
+                  "title": "wrap up",
+                  "explain": "收尾、完成。比 finish 更有“把尾巴处理干净”的感觉。",
+                  "example": "Let's wrap up the meeting by five.",
+                  "exampleZh": "我们在五点前结束会议吧。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "start on sth",
+                  "explain": "着手做某事：start on the tests 开始做测试。",
+                  "example": "I'll start on the report tomorrow.",
+                  "exampleZh": "我明天开始写这份报告。"
+                },
+                {
+                  "type": "usage",
+                  "title": "站会三句模板",
+                  "explain": "Yesterday I... / Today I'll... / My blocker is... 三句讲清，别展开细节。",
+                  "example": "Yesterday I fixed two bugs. Today I'll review the PR.",
+                  "exampleZh": "昨天我修了两个 bug，今天我要审查这个 PR。"
+                }
               ]
             },
             {
@@ -327,9 +705,27 @@
               "zh": "我最大的阻塞是 API 密钥还没到位——我已经在平台上问过团队，还没收到回复。",
               "scene": "站会提出阻塞",
               "knowledge": [
-                { "type": "collocation", "title": "blocker / ping sb / hear back", "explain": "blocker 阻塞点；ping sb 发消息催问；hear back 收到回复，都是团队日常高频词。", "example": "I pinged her yesterday but haven't heard back.", "exampleZh": "我昨天联系过她，但还没收到回复。" },
-                { "type": "grammar", "title": "现在完成时", "explain": "I've pinged... but haven't heard back 强调“到现在为止”的状态，适合汇报进展。", "example": "I've finished the draft, but I haven't sent it yet.", "exampleZh": "我已经写完草稿了，但还没发出去。" },
-                { "type": "collocation", "title": "main blocker / missing key", "explain": "blocker 常和 main / biggest 搭配；missing 表示“缺失的”。", "example": "The main blocker is the missing approval.", "exampleZh": "主要的阻碍是还没拿到审批。" }
+                {
+                  "type": "collocation",
+                  "title": "blocker / ping sb / hear back",
+                  "explain": "blocker 阻塞点；ping sb 发消息催问；hear back 收到回复，都是团队日常高频词。",
+                  "example": "I pinged her yesterday but haven't heard back.",
+                  "exampleZh": "我昨天联系过她，但还没收到回复。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "现在完成时",
+                  "explain": "I've pinged... but haven't heard back 强调“到现在为止”的状态，适合汇报进展。",
+                  "example": "I've finished the draft, but I haven't sent it yet.",
+                  "exampleZh": "我已经写完草稿了，但还没发出去。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "main blocker / missing key",
+                  "explain": "blocker 常和 main / biggest 搭配；missing 表示“缺失的”。",
+                  "example": "The main blocker is the missing approval.",
+                  "exampleZh": "主要的阻碍是还没拿到审批。"
+                }
               ]
             }
           ]
@@ -344,9 +740,27 @@
               "zh": "确认一下，你指的是预发环境，不是生产环境？",
               "scene": "复述确认关键信息",
               "knowledge": [
-                { "type": "usage", "title": "Just to confirm 开场", "explain": "确认信息时的安全开场白，不显得在质疑对方。", "example": "Just to confirm, the meeting is at 3 p.m.?", "exampleZh": "我想确认一下，会议是下午三点吗？" },
-                { "type": "collocation", "title": "staging environment / production", "explain": "staging 预发／测试环境；production 生产环境，常简称 prod。", "example": "We tested it in staging, then deployed to production.", "exampleZh": "我们在测试环境测过之后，部署到了生产环境。" },
-                { "type": "grammar", "title": "you mean ...?", "explain": "复述确认用 mean，后面用陈述语序；也可以加 right? 收尾。", "example": "You mean the new version, right?", "exampleZh": "你指的是新版本，对吧？" }
+                {
+                  "type": "usage",
+                  "title": "Just to confirm 开场",
+                  "explain": "确认信息时的安全开场白，不显得在质疑对方。",
+                  "example": "Just to confirm, the meeting is at 3 p.m.?",
+                  "exampleZh": "我想确认一下，会议是下午三点吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "staging environment / production",
+                  "explain": "staging 预发／测试环境；production 生产环境，常简称 prod。",
+                  "example": "We tested it in staging, then deployed to production.",
+                  "exampleZh": "我们在测试环境测过之后，部署到了生产环境。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "you mean ...?",
+                  "explain": "复述确认用 mean，后面用陈述语序；也可以加 right? 收尾。",
+                  "example": "You mean the new version, right?",
+                  "exampleZh": "你指的是新版本，对吧？"
+                }
               ]
             },
             {
@@ -355,9 +769,27 @@
               "zh": "你能说明一下你说的“高优先级”具体指什么吗？",
               "scene": "对方表达含糊，请其解释",
               "knowledge": [
-                { "type": "grammar", "title": "宾语从句用陈述语序", "explain": "what you mean 是陈述语序；不能说 what do you mean 放从句里。", "example": "Could you tell me where the office is?", "exampleZh": "你能告诉我办公室在哪里吗？" },
-                { "type": "collocation", "title": "clarify + what/how/whether 从句", "explain": "clarify what you mean by... 澄清“你说的……是什么意思”。", "example": "Could you clarify how this works?", "exampleZh": "你能解释一下这是怎么运作的吗？" },
-                { "type": "usage", "title": "追问具体定义", "explain": "对方用模糊词时，可以追问 What does that look like in practice?", "example": "What does \"urgent\" look like in practice?", "exampleZh": "“紧急”在实际中具体是什么样子？" }
+                {
+                  "type": "grammar",
+                  "title": "宾语从句用陈述语序",
+                  "explain": "what you mean 是陈述语序；不能说 what do you mean 放从句里。",
+                  "example": "Could you tell me where the office is?",
+                  "exampleZh": "你能告诉我办公室在哪里吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "clarify + what/how/whether 从句",
+                  "explain": "clarify what you mean by... 澄清“你说的……是什么意思”。",
+                  "example": "Could you clarify how this works?",
+                  "exampleZh": "你能解释一下这是怎么运作的吗？"
+                },
+                {
+                  "type": "usage",
+                  "title": "追问具体定义",
+                  "explain": "对方用模糊词时，可以追问 What does that look like in practice?",
+                  "example": "What does \"urgent\" look like in practice?",
+                  "exampleZh": "“紧急”在实际中具体是什么样子？"
+                }
               ]
             }
           ]
@@ -372,9 +804,27 @@
               "zh": "我可以补充一点吗？",
               "scene": "会议中想插话补充",
               "knowledge": [
-                { "type": "grammar", "title": "Can I + 动词原形", "explain": "征求许可；Could I 更正式，Can I 更随意。", "example": "Can I ask a quick question?", "exampleZh": "我可以快速问个问题吗？" },
-                { "type": "usage", "title": "礼貌插话", "explain": "比直接打断说 Wait 得体得多；说完接你的观点即可。", "example": "Can I jump in here for a second?", "exampleZh": "我可以在这里插句话吗？" },
-                { "type": "collocation", "title": "add something", "explain": "补充一点用 add something / add a point，不说 add one sentence。", "example": "I'd like to add one more point.", "exampleZh": "我想再补充一点。" }
+                {
+                  "type": "grammar",
+                  "title": "Can I + 动词原形",
+                  "explain": "征求许可；Could I 更正式，Can I 更随意。",
+                  "example": "Can I ask a quick question?",
+                  "exampleZh": "我可以快速问个问题吗？"
+                },
+                {
+                  "type": "usage",
+                  "title": "礼貌插话",
+                  "explain": "比直接打断说 Wait 得体得多；说完接你的观点即可。",
+                  "example": "Can I jump in here for a second?",
+                  "exampleZh": "我可以在这里插句话吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "add something",
+                  "explain": "补充一点用 add something / add a point，不说 add one sentence。",
+                  "example": "I'd like to add one more point.",
+                  "exampleZh": "我想再补充一点。"
+                }
               ]
             },
             {
@@ -383,9 +833,27 @@
               "zh": "抱歉打断一下，我有个简短的问题。",
               "scene": "不得不打断别人",
               "knowledge": [
-                { "type": "grammar", "title": "sorry to do sth", "explain": "sorry to interrupt 是打断时的固定道歉句式。", "example": "Sorry to interrupt, but we're out of time.", "exampleZh": "抱歉打断一下，但我们时间到了。" },
-                { "type": "usage", "title": "quick question", "explain": "强调问题简短，让对方更容易接受被打断。", "example": "Quick question — when is the deadline?", "exampleZh": "快速问一句——截止日期是什么时候？" },
-                { "type": "collocation", "title": "a question about sth", "explain": "关于……的问题用 question about，不用 question of。", "example": "I have a question about the schedule.", "exampleZh": "关于日程安排我有一个问题。" }
+                {
+                  "type": "grammar",
+                  "title": "sorry to do sth",
+                  "explain": "sorry to interrupt 是打断时的固定道歉句式。",
+                  "example": "Sorry to interrupt, but we're out of time.",
+                  "exampleZh": "抱歉打断一下，但我们时间到了。"
+                },
+                {
+                  "type": "usage",
+                  "title": "quick question",
+                  "explain": "强调问题简短，让对方更容易接受被打断。",
+                  "example": "Quick question — when is the deadline?",
+                  "exampleZh": "快速问一句——截止日期是什么时候？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "a question about sth",
+                  "explain": "关于……的问题用 question about，不用 question of。",
+                  "example": "I have a question about the schedule.",
+                  "exampleZh": "关于日程安排我有一个问题。"
+                }
               ]
             },
             {
@@ -394,9 +862,27 @@
               "zh": "这个我们线下细聊，明天再跟进。",
               "scene": "话题跑偏或太细，转到会后",
               "knowledge": [
-                { "type": "collocation", "title": "take sth offline", "explain": "会议用语：把某个话题移到会后单独讨论，不占用会议时间。", "example": "Let's take this offline and grab a coffee later.", "exampleZh": "我们私下再聊这件事，晚点一起喝杯咖啡吧。" },
-                { "type": "collocation", "title": "follow up", "explain": "跟进：follow up on sth / follow up with sb。", "example": "I'll follow up with the vendor tomorrow.", "exampleZh": "我明天会跟进供应商那边。" },
-                { "type": "usage", "title": "Let's ... and ...", "explain": "会议收口句式：给出下一步动作和时间，比只说 We'll talk 更清楚。", "example": "Let's park this and follow up next week.", "exampleZh": "我们先把这件事放一放，下周再跟进。" }
+                {
+                  "type": "collocation",
+                  "title": "take sth offline",
+                  "explain": "会议用语：把某个话题移到会后单独讨论，不占用会议时间。",
+                  "example": "Let's take this offline and grab a coffee later.",
+                  "exampleZh": "我们私下再聊这件事，晚点一起喝杯咖啡吧。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "follow up",
+                  "explain": "跟进：follow up on sth / follow up with sb。",
+                  "example": "I'll follow up with the vendor tomorrow.",
+                  "exampleZh": "我明天会跟进供应商那边。"
+                },
+                {
+                  "type": "usage",
+                  "title": "Let's ... and ...",
+                  "explain": "会议收口句式：给出下一步动作和时间，比只说 We'll talk 更清楚。",
+                  "example": "Let's park this and follow up next week.",
+                  "exampleZh": "我们先把这件事放一放，下周再跟进。"
+                }
               ]
             }
           ]
@@ -411,9 +897,27 @@
               "zh": "我还不确定——我查一下，下班前回复你。",
               "scene": "被问住时，承诺回复时间",
               "knowledge": [
-                { "type": "collocation", "title": "get back to you", "explain": "稍后回复你，职场高频。比 I will reply you 地道得多。", "example": "I'll get back to you after the meeting.", "exampleZh": "会后我给你答复。" },
-                { "type": "grammar", "title": "by + 时间点", "explain": "by end of day（EOD）表示“最迟到今天下班前”，不是“在……期间”。", "example": "Please send it to me by Friday.", "exampleZh": "请在周五之前把它发给我。" },
-                { "type": "usage", "title": "被问住时的缓冲", "explain": "I'm not sure yet + 承诺动作和时间，既诚实又显得可靠。", "example": "I'm not sure yet — let me confirm and let you know.", "exampleZh": "我还不确定——我先确认一下再告诉你。" }
+                {
+                  "type": "collocation",
+                  "title": "get back to you",
+                  "explain": "稍后回复你，职场高频。比 I will reply you 地道得多。",
+                  "example": "I'll get back to you after the meeting.",
+                  "exampleZh": "会后我给你答复。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "by + 时间点",
+                  "explain": "by end of day（EOD）表示“最迟到今天下班前”，不是“在……期间”。",
+                  "example": "Please send it to me by Friday.",
+                  "exampleZh": "请在周五之前把它发给我。"
+                },
+                {
+                  "type": "usage",
+                  "title": "被问住时的缓冲",
+                  "explain": "I'm not sure yet + 承诺动作和时间，既诚实又显得可靠。",
+                  "example": "I'm not sure yet — let me confirm and let you know.",
+                  "exampleZh": "我还不确定——我先确认一下再告诉你。"
+                }
               ]
             },
             {
@@ -422,9 +926,27 @@
               "zh": "发布能推迟到下周吗？我们人手有点紧。",
               "scene": "申请调整排期",
               "knowledge": [
-                { "type": "collocation", "title": "push sth to", "explain": "把……推迟到：push the release to next week。", "example": "Can we push the meeting to Thursday?", "exampleZh": "我们能把会议推到周四吗？" },
-                { "type": "collocation", "title": "be tight on bandwidth", "explain": "bandwidth 原指带宽，职场引申为“人力／时间余量”；be tight on 表示紧缺。", "example": "We're tight on time this sprint.", "exampleZh": "我们这个迭代时间很紧。" },
-                { "type": "grammar", "title": "Could we + 动词原形", "explain": "委婉提议或请求；比 Can we 更客气。", "example": "Could we move this to tomorrow?", "exampleZh": "我们能把这个改到明天吗？" }
+                {
+                  "type": "collocation",
+                  "title": "push sth to",
+                  "explain": "把……推迟到：push the release to next week。",
+                  "example": "Can we push the meeting to Thursday?",
+                  "exampleZh": "我们能把会议推到周四吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "be tight on bandwidth",
+                  "explain": "bandwidth 原指带宽，职场引申为“人力／时间余量”；be tight on 表示紧缺。",
+                  "example": "We're tight on time this sprint.",
+                  "exampleZh": "我们这个迭代时间很紧。"
+                },
+                {
+                  "type": "grammar",
+                  "title": "Could we + 动词原形",
+                  "explain": "委婉提议或请求；比 Can we 更客气。",
+                  "example": "Could we move this to tomorrow?",
+                  "exampleZh": "我们能把这个改到明天吗？"
+                }
               ]
             }
           ]
@@ -439,9 +961,27 @@
               "zh": "我在 PR 上留了几条评论——都是些小问题。",
               "scene": "做完 code review",
               "knowledge": [
-                { "type": "collocation", "title": "leave comments on", "explain": "留下评论用 leave；on the PR 表示在 PR 上。", "example": "She left some comments on my draft.", "exampleZh": "她在我的草稿上留了一些评论。" },
-                { "type": "usage", "title": "PR = pull request", "explain": "代码合并请求；评审动作叫 code review。", "example": "The PR is ready for review.", "exampleZh": "这个 PR 可以审查了。" },
-                { "type": "usage", "title": "mostly minor stuff", "explain": "口语弱化语气，暗示问题不严重；minor 表示次要的。", "example": "It's mostly minor stuff — nothing blocking.", "exampleZh": "基本都是些小问题——没有阻碍性的。" }
+                {
+                  "type": "collocation",
+                  "title": "leave comments on",
+                  "explain": "留下评论用 leave；on the PR 表示在 PR 上。",
+                  "example": "She left some comments on my draft.",
+                  "exampleZh": "她在我的草稿上留了一些评论。"
+                },
+                {
+                  "type": "usage",
+                  "title": "PR = pull request",
+                  "explain": "代码合并请求；评审动作叫 code review。",
+                  "example": "The PR is ready for review.",
+                  "exampleZh": "这个 PR 可以审查了。"
+                },
+                {
+                  "type": "usage",
+                  "title": "mostly minor stuff",
+                  "explain": "口语弱化语气，暗示问题不严重；minor 表示次要的。",
+                  "example": "It's mostly minor stuff — nothing blocking.",
+                  "exampleZh": "基本都是些小问题——没有阻碍性的。"
+                }
               ]
             },
             {
@@ -450,9 +990,27 @@
               "zh": "支付服务在报 500 错误——就在上次部署之后开始的。",
               "scene": "同步线上问题",
               "knowledge": [
-                { "type": "collocation", "title": "throw errors", "explain": "抛错、报错：throwing 500 errors。", "example": "The app is throwing errors after the update.", "exampleZh": "更新之后应用一直报错。" },
-                { "type": "usage", "title": "事故同步先说现象和时间", "explain": "先讲现象 + 开始时间／触发点（What / When），影响范围（Impact）随后补上。", "example": "The login page is down — it started around 9 a.m.", "exampleZh": "登录页面挂了——大约从上午九点开始的。" },
-                { "type": "collocation", "title": "right after", "explain": "就在……之后，强调时间紧接，常用于排查线索。", "example": "The issue appeared right after the deploy.", "exampleZh": "这个问题是在部署之后立刻出现的。" }
+                {
+                  "type": "collocation",
+                  "title": "throw errors",
+                  "explain": "抛错、报错：throwing 500 errors。",
+                  "example": "The app is throwing errors after the update.",
+                  "exampleZh": "更新之后应用一直报错。"
+                },
+                {
+                  "type": "usage",
+                  "title": "事故同步先说现象和时间",
+                  "explain": "先讲现象 + 开始时间／触发点（What / When），影响范围（Impact）随后补上。",
+                  "example": "The login page is down — it started around 9 a.m.",
+                  "exampleZh": "登录页面挂了——大约从上午九点开始的。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "right after",
+                  "explain": "就在……之后，强调时间紧接，常用于排查线索。",
+                  "example": "The issue appeared right after the deploy.",
+                  "exampleZh": "这个问题是在部署之后立刻出现的。"
+                }
               ]
             },
             {
@@ -461,9 +1019,27 @@
               "zh": "你能把移动端团队拉进这个讨论串吗？",
               "scene": "跨团队协作",
               "knowledge": [
-                { "type": "collocation", "title": "loop sb in", "explain": "把某人拉进沟通：loop in the team / loop me in。", "example": "Please loop me in on the discussion.", "exampleZh": "请把我拉进这个讨论里。" },
-                { "type": "collocation", "title": "on this thread", "explain": "在某个讨论串（邮件／聊天群）里用 on this thread。", "example": "We're discussing it on this thread.", "exampleZh": "我们在这一串讨论里聊这件事。" },
-                { "type": "usage", "title": "跨团队协作请求", "explain": "Could you + loop in... 礼貌请求，同时说清对象和范围。", "example": "Could you loop in design on this issue?", "exampleZh": "你能把设计团队拉进来一起看这个问题吗？" }
+                {
+                  "type": "collocation",
+                  "title": "loop sb in",
+                  "explain": "把某人拉进沟通：loop in the team / loop me in。",
+                  "example": "Please loop me in on the discussion.",
+                  "exampleZh": "请把我拉进这个讨论里。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "on this thread",
+                  "explain": "在某个讨论串（邮件／聊天群）里用 on this thread。",
+                  "example": "We're discussing it on this thread.",
+                  "exampleZh": "我们在这一串讨论里聊这件事。"
+                },
+                {
+                  "type": "usage",
+                  "title": "跨团队协作请求",
+                  "explain": "Could you + loop in... 礼貌请求，同时说清对象和范围。",
+                  "example": "Could you loop in design on this issue?",
+                  "exampleZh": "你能把设计团队拉进来一起看这个问题吗？"
+                }
               ]
             }
           ]
@@ -478,9 +1054,27 @@
               "zh": "你有空聊一下这个迭代的优先级吗？",
               "scene": "约领导或同事对齐优先级",
               "knowledge": [
-                { "type": "grammar", "title": "have a minute to do sth", "explain": "有没有空做某事：Do you have a minute to talk...？口语很常用。", "example": "Do you have a minute to review this?", "exampleZh": "你有时间看一下这个吗？" },
-                { "type": "collocation", "title": "priorities / sprint", "explain": "priorities 优先级；sprint 敏捷开发的迭代周期。", "example": "What are the priorities for this sprint?", "exampleZh": "这个迭代的优先事项是什么？" },
-                { "type": "usage", "title": "约人开场的礼貌问法", "explain": "Do you have a minute...? 比 Can we talk 更轻，给对方拒绝空间。", "example": "Do you have a minute to chat?", "exampleZh": "你有空聊一会儿吗？" }
+                {
+                  "type": "grammar",
+                  "title": "have a minute to do sth",
+                  "explain": "有没有空做某事：Do you have a minute to talk...？口语很常用。",
+                  "example": "Do you have a minute to review this?",
+                  "exampleZh": "你有时间看一下这个吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "priorities / sprint",
+                  "explain": "priorities 优先级；sprint 敏捷开发的迭代周期。",
+                  "example": "What are the priorities for this sprint?",
+                  "exampleZh": "这个迭代的优先事项是什么？"
+                },
+                {
+                  "type": "usage",
+                  "title": "约人开场的礼貌问法",
+                  "explain": "Do you have a minute...? 比 Can we talk 更轻，给对方拒绝空间。",
+                  "example": "Do you have a minute to chat?",
+                  "exampleZh": "你有空聊一会儿吗？"
+                }
               ]
             },
             {
@@ -489,9 +1083,27 @@
               "zh": "我觉得应该优先处理登录的 bug——它卡住了很多用户。",
               "scene": "在讨论中给出优先级建议",
               "knowledge": [
-                { "type": "grammar", "title": "should + 动词原形", "explain": "提出建议：we should prioritize，不加 to；否定是 shouldn't。", "example": "We should fix this before launch.", "exampleZh": "我们应该在上线前修好这个问题。" },
-                { "type": "collocation", "title": "prioritize sth", "explain": "优先处理某事物；名词是 priority / priorities。", "example": "Let's prioritize the most urgent tasks.", "exampleZh": "我们先处理最紧急的任务吧。" },
-                { "type": "collocation", "title": "block users", "explain": "让用户无法继续使用；blocking a lot of users 强调影响面。", "example": "This bug is blocking new users.", "exampleZh": "这个 bug 阻碍了新用户使用。" }
+                {
+                  "type": "grammar",
+                  "title": "should + 动词原形",
+                  "explain": "提出建议：we should prioritize，不加 to；否定是 shouldn't。",
+                  "example": "We should fix this before launch.",
+                  "exampleZh": "我们应该在上线前修好这个问题。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "prioritize sth",
+                  "explain": "优先处理某事物；名词是 priority / priorities。",
+                  "example": "Let's prioritize the most urgent tasks.",
+                  "exampleZh": "我们先处理最紧急的任务吧。"
+                },
+                {
+                  "type": "collocation",
+                  "title": "block users",
+                  "explain": "让用户无法继续使用；blocking a lot of users 强调影响面。",
+                  "example": "This bug is blocking new users.",
+                  "exampleZh": "这个 bug 阻碍了新用户使用。"
+                }
               ]
             },
             {
@@ -500,9 +1112,27 @@
               "zh": "我这边可以，我们周五再同步一次。",
               "scene": "约定方案或时间",
               "knowledge": [
-                { "type": "collocation", "title": "work for sb", "explain": "对某人合适：Friday works for me 周五我方便。", "example": "Does 10 a.m. work for you?", "exampleZh": "上午十点你方便吗？" },
-                { "type": "collocation", "title": "sync up", "explain": "同步沟通一下，团队高频口语；也可说 sync with sb。", "example": "Let's sync up before the meeting.", "exampleZh": "我们在会前先对一下情况吧。" },
-                { "type": "usage", "title": "on + 星期", "explain": "具体某天用 on Friday；再次约时间加 again 更自然。", "example": "Let's meet again on Monday.", "exampleZh": "我们周一再见一次吧。" }
+                {
+                  "type": "collocation",
+                  "title": "work for sb",
+                  "explain": "对某人合适：Friday works for me 周五我方便。",
+                  "example": "Does 10 a.m. work for you?",
+                  "exampleZh": "上午十点你方便吗？"
+                },
+                {
+                  "type": "collocation",
+                  "title": "sync up",
+                  "explain": "同步沟通一下，团队高频口语；也可说 sync with sb。",
+                  "example": "Let's sync up before the meeting.",
+                  "exampleZh": "我们在会前先对一下情况吧。"
+                },
+                {
+                  "type": "usage",
+                  "title": "on + 星期",
+                  "explain": "具体某天用 on Friday；再次约时间加 again 更自然。",
+                  "example": "Let's meet again on Monday.",
+                  "exampleZh": "我们周一再见一次吧。"
+                }
               ]
             }
           ]

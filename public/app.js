@@ -652,6 +652,7 @@ const learn = {
   progress: null,
   filter: 'all',
   article: '',
+  articleView: 'knowledge',
   search: '',
   rate: loadSavedRate(),
   queue: [],
@@ -899,7 +900,8 @@ function customArticleGroups() {
 
 /* ---------- curriculum helpers ---------- */
 
-function allPhrases() {
+function allPhrases(opts) {
+  const includeSkipped = !!(opts && opts.includeSkipped);
   const out = [];
   if (learn.curriculum) {
     (learn.curriculum.stages || []).forEach((stage) => {
@@ -911,6 +913,7 @@ function allPhrases() {
     });
   }
   customPhrases.forEach((phrase) => {
+    if (phrase.skipped && !includeSkipped) return;
     out.push({
       phrase,
       stage: { id: 'custom', title: '我的导入', kind: 'custom' },
@@ -1337,25 +1340,44 @@ function startMistakesPractice() {
   openPractice();
 }
 
+function phrasePracticeScope(id) {
+  const entries = allPhrases();
+  const idx = entries.findIndex((x) => x.phrase.id === id);
+  if (idx < 0) return [];
+  const current = entries[idx];
+  const isCustom = current.stage.kind === 'custom';
+  const scopeTitle = isCustom ? customArticleTitle(current.phrase) : current.unit.title;
+  return entries.filter((entry, i) => {
+    if (i < idx) return false;
+    return isCustom
+      ? entry.stage.kind === 'custom' && customArticleTitle(entry.phrase) === scopeTitle
+      : entry.stage.id === current.stage.id && entry.unit.id === current.unit.id;
+  });
+}
+
 function startPhrasePractice(id) {
-  const entry = allPhrases().find((x) => x.phrase.id === id);
-  if (!entry) return;
-  const st = learn.progress.phrases[id];
-  const kind = st && st.attempts > 0 ? 'review' : 'learn';
-  learn.queue = [buildQueueItem(entry, kind)];
+  const tail = phrasePracticeScope(id);
+  if (!tail.length) return;
+  learn.queue = tail.map((entry) => {
+    const st = learn.progress.phrases[entry.phrase.id];
+    return buildQueueItem(entry, st && st.attempts > 0 ? 'review' : 'learn');
+  });
   openPractice();
 }
 
 function startArticlePractice(title) {
   const key = normalizeArticleTitle(title);
   const entries = customPhrases
-    .filter((phrase) => customArticleTitle(phrase) === key)
+    .filter((phrase) => customArticleTitle(phrase) === key && !phrase.skipped)
     .map((phrase) => ({
       phrase,
       stage: { id: 'custom', title: '我的导入', kind: 'custom' },
       unit: { id: 'custom', title: key },
     }));
-  if (!entries.length) return;
+  if (!entries.length) {
+    toast('这篇文章没有可练习的句子，可先恢复已跳过的句子');
+    return;
+  }
   learn.queue = entries.map((entry) => {
     const st = learn.progress && learn.progress.phrases[entry.phrase.id];
     return buildQueueItem(entry, st && st.attempts > 0 ? 'review' : 'learn');
@@ -1408,7 +1430,7 @@ function renderCurrentPhrase() {
   byId('practice-knowledge').hidden = true;
   byId('practice-knowledge').innerHTML = '';
   byId('practice-retry').hidden = true;
-  byId('practice-skip').hidden = true;
+  byId('practice-skip').hidden = false;
   byId('practice-next').hidden = true;
   byId('practice-output').hidden = true;
   byId('practice-output').innerHTML = '';
@@ -2489,7 +2511,7 @@ function startEcho() {
   byId('practice-pron').innerHTML = '';
   byId('practice-knowledge').hidden = true;
   byId('practice-retry').hidden = true;
-  byId('practice-skip').hidden = true;
+  byId('practice-skip').hidden = false;
   byId('practice-next').hidden = true;
   byId('practice-record').textContent = '停止并评分';
 
@@ -3625,16 +3647,24 @@ function renderArticleBar() {
   });
   select.value = learn.article;
   const current = groups.find((g) => g.title === learn.article);
+  const viewToggle = byId('lib-view-toggle');
   const renameBtn = byId('lib-article-rename');
   const deleteBtn = byId('lib-article-delete');
   const regenBtn = byId('lib-article-regen');
-  practiceBtn.hidden = !current;
+  const activeCount = current ? current.phrases.filter((p) => !p.skipped).length : 0;
+  practiceBtn.hidden = !current || activeCount === 0;
   renameBtn.hidden = !current;
   deleteBtn.hidden = !current;
   if (regenBtn) regenBtn.hidden = !current;
+  if (viewToggle) {
+    viewToggle.hidden = !current;
+    viewToggle.querySelectorAll('[data-view]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.view === learn.articleView);
+    });
+  }
   if (current) {
-    practiceBtn.textContent = '连续练习本篇（' + current.phrases.length + ' 句）';
-    practiceBtn.title = '按顺序连续练习《' + current.title + '》的 ' + current.phrases.length + ' 句';
+    practiceBtn.textContent = '连续练习本篇（' + activeCount + ' 句）';
+    practiceBtn.title = '按顺序连续练习《' + current.title + '》的 ' + activeCount + ' 句（自动跳过已标记跳过的句子）';
     renameBtn.title = '修改《' + current.title + '》的标题';
     deleteBtn.title = '删除《' + current.title + '》的 ' + current.phrases.length + ' 句';
     if (regenBtn) {
@@ -3657,7 +3687,12 @@ function renderLibrary() {
   const list = byId('lib-list');
   const keyword = learn.search.trim().toLowerCase();
 
-  const items = allPhrases().filter(({ phrase, stage, unit }) => {
+  if (learn.filter === 'custom' && learn.article && learn.articleView === 'sentences') {
+    renderSentenceView(list, keyword);
+    return;
+  }
+
+  const items = allPhrases({ includeSkipped: true }).filter(({ phrase, stage, unit }) => {
     if (learn.filter === 'custom') {
       if (stage.kind !== 'custom') return false;
       if (learn.article && customArticleTitle(phrase) !== learn.article) return false;
@@ -3713,6 +3748,12 @@ function buildLibItem({ phrase, stage, unit }) {
     imported.textContent = '导入';
     badges.appendChild(imported);
   }
+  if (phrase.skipped) {
+    const skippedBadge = document.createElement('span');
+    skippedBadge.className = 'badge skipped';
+    skippedBadge.textContent = '已跳过';
+    badges.appendChild(skippedBadge);
+  }
   const badge = document.createElement('span');
   badge.className = 'badge' + (status === 'learning' ? ' learning' : status === 'mastered' ? ' mastered' : '');
   badge.textContent = status === 'learning' ? '学习中' : status === 'mastered' ? '已掌握' : '未学';
@@ -3745,10 +3786,18 @@ function buildLibItem({ phrase, stage, unit }) {
     e.stopPropagation();
     speakText(phrase.en);
   });
+  const tail = phrasePracticeScope(phrase.id);
   const practiceBtn = document.createElement('button');
   practiceBtn.type = 'button';
   practiceBtn.className = 'ghost-btn';
-  practiceBtn.textContent = '跟读练习';
+  if (phrase.skipped) {
+    practiceBtn.textContent = '已跳过';
+    practiceBtn.disabled = true;
+    practiceBtn.title = '已跳过练习，可在「导入语句」视图点「恢复」';
+  } else {
+    practiceBtn.textContent = tail.length > 1 ? '从这里开始练（' + tail.length + ' 句）' : '跟读练习';
+    practiceBtn.title = tail.length > 1 ? '从本句起按顺序连续练习，不想练的句子可点「跳过本句」' : '跟读练习本句';
+  }
   practiceBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     startPhrasePractice(phrase.id);
@@ -3785,6 +3834,179 @@ function buildLibItem({ phrase, stage, unit }) {
     detail.hidden = !detail.hidden;
   });
   return item;
+}
+
+/* ---------- imported sentence view ---------- */
+
+function renderSentenceView(list, keyword) {
+  list.innerHTML = '';
+  const group = customArticleGroups().find((g) => g.title === learn.article);
+  if (!group) {
+    const empty = document.createElement('p');
+    empty.className = 'list-empty';
+    empty.textContent = '没有匹配的句子';
+    list.appendChild(empty);
+    return;
+  }
+
+  const phrases = group.phrases;
+  const activeCount = phrases.filter((p) => !p.skipped).length;
+  const skipCount = phrases.length - activeCount;
+  const summary = document.createElement('div');
+  summary.className = 'article-summary';
+  const text = document.createElement('span');
+  text.textContent = '《' + group.title + '》共 ' + phrases.length + ' 句，将练 ' + activeCount + ' 句' +
+    (skipCount ? '，已跳过 ' + skipCount + ' 句（点「恢复」可重新加入）' : '。');
+  summary.appendChild(text);
+  if (activeCount > 0) {
+    const startAll = document.createElement('button');
+    startAll.type = 'button';
+    startAll.className = 'primary-btn small';
+    startAll.textContent = '从第一句开始练（' + activeCount + ' 句）';
+    startAll.addEventListener('click', () => startArticlePractice(group.title));
+    summary.appendChild(startAll);
+  }
+  list.appendChild(summary);
+
+  let shown = 0;
+  phrases.forEach((phrase, idx) => {
+    const hay = [phrase.en, phrase.zh, phrase.scene, phrase.source, phrase.articleTitle]
+      .concat((phrase.knowledge || []).flatMap((k) => [k.title, k.explain, k.example, k.exampleZh]))
+      .join(' ')
+      .toLowerCase();
+    if (keyword && hay.indexOf(keyword) === -1) return;
+    shown += 1;
+    list.appendChild(buildSentenceCard(phrase, idx, group.title));
+  });
+  if (!shown) {
+    const empty = document.createElement('p');
+    empty.className = 'list-empty';
+    empty.textContent = '没有匹配的句子';
+    list.appendChild(empty);
+  }
+}
+
+function buildSentenceCard(phrase, index, articleTitle) {
+  const status = statusOf(phrase.id);
+  const statusText = status === 'learning' ? '学习中' : status === 'mastered' ? '已掌握' : '未学';
+  const item = document.createElement('div');
+  item.className = 'lib-item article-sentence-card' + (phrase.skipped ? ' skipped' : '');
+
+  const head = document.createElement('div');
+  head.className = 'lib-head';
+  const left = document.createElement('div');
+  left.className = 'article-sentence-left';
+  const num = document.createElement('span');
+  num.className = 'article-num';
+  num.textContent = String(index + 1).padStart(2, '0');
+  const texts = document.createElement('div');
+  const en = document.createElement('div');
+  en.className = 'lib-en';
+  en.textContent = phrase.en;
+  texts.appendChild(en);
+  if (phrase.zh) {
+    const zh = document.createElement('div');
+    zh.className = 'lib-zh';
+    zh.textContent = phrase.zh;
+    texts.appendChild(zh);
+  }
+  left.appendChild(num);
+  left.appendChild(texts);
+
+  const badges = document.createElement('div');
+  badges.className = 'lib-badges';
+  const imported = document.createElement('span');
+  imported.className = 'badge custom';
+  imported.textContent = '导入';
+  badges.appendChild(imported);
+  if (phrase.skipped) {
+    const skippedBadge = document.createElement('span');
+    skippedBadge.className = 'badge skipped';
+    skippedBadge.textContent = '已跳过';
+    badges.appendChild(skippedBadge);
+  }
+  const badge = document.createElement('span');
+  badge.className = 'badge' + (status === 'learning' ? ' learning' : status === 'mastered' ? ' mastered' : '');
+  badge.textContent = statusText;
+  badges.appendChild(badge);
+  head.appendChild(left);
+  head.appendChild(badges);
+  item.appendChild(head);
+
+  const meta = document.createElement('div');
+  meta.className = 'lib-meta';
+  const metaParts = ['我的导入', articleTitle];
+  if (phrase.scene) metaParts.push(phrase.scene);
+  meta.textContent = metaParts.join(' · ');
+  item.appendChild(meta);
+
+  const actions = document.createElement('div');
+  actions.className = 'lib-actions';
+  const tail = phrasePracticeScope(phrase.id);
+  const startBtn = document.createElement('button');
+  startBtn.type = 'button';
+  startBtn.className = 'ghost-btn small';
+  if (phrase.skipped) {
+    startBtn.textContent = '已跳过';
+    startBtn.disabled = true;
+    startBtn.title = '点「恢复」后可从这句开始练';
+  } else {
+    startBtn.textContent = tail.length > 1 ? '从这句开始练（' + tail.length + ' 句）' : '从这句开始练';
+    startBtn.title = '从本句起按顺序连续练习，不想练的句子可点「跳过本句」';
+    startBtn.addEventListener('click', () => startPhrasePractice(phrase.id));
+  }
+  actions.appendChild(startBtn);
+
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button';
+  playBtn.className = 'ghost-btn small';
+  playBtn.textContent = '听示范';
+  playBtn.addEventListener('click', () => speakText(phrase.en));
+  actions.appendChild(playBtn);
+
+  const skipBtn = document.createElement('button');
+  skipBtn.type = 'button';
+  skipBtn.className = 'ghost-btn small';
+  skipBtn.textContent = phrase.skipped ? '恢复' : '跳过本句';
+  skipBtn.title = phrase.skipped ? '恢复这句话，重新加入练习' : '跳过这句话，不删除卡片，可随时恢复';
+  skipBtn.addEventListener('click', () => togglePhraseSkipped(phrase.id));
+  actions.appendChild(skipBtn);
+
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'ghost-btn small';
+  editBtn.textContent = '编辑';
+  editBtn.addEventListener('click', () => openEditPhrase(phrase.id));
+  actions.appendChild(editBtn);
+
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'ghost-btn small';
+  delBtn.textContent = '删除';
+  delBtn.addEventListener('click', () => deleteCustomPhrase(phrase.id));
+  actions.appendChild(delBtn);
+
+  item.appendChild(actions);
+  return item;
+}
+
+async function togglePhraseSkipped(id) {
+  const phrase = customPhrases.find((p) => p.id === id);
+  if (!phrase) return;
+  const wasSkipped = !!phrase.skipped;
+  if (wasSkipped) delete phrase.skipped;
+  else phrase.skipped = true;
+  try {
+    await saveCustom();
+  } catch (err) {
+    if (wasSkipped) phrase.skipped = true;
+    else delete phrase.skipped;
+    toast('保存失败：' + err.message);
+    return;
+  }
+  renderLibrary();
+  renderToday();
+  renderRoute();
 }
 
 /* ---------- document import ---------- */
@@ -4019,6 +4241,11 @@ function currentCourse() {
 function renderCoursePanel() {
   const box = byId('lib-course');
   if (!box) return;
+  if (learn.filter === 'custom' && learn.article && learn.articleView === 'sentences') {
+    box.hidden = true;
+    box.innerHTML = '';
+    return;
+  }
   const course = currentCourse();
   const overview = course && typeof course.overview === 'string' ? course.overview.trim() : '';
   const points = course && Array.isArray(course.knowledgePoints)
@@ -4788,11 +5015,12 @@ function bindLearnEvents() {
   });
   byId('practice-skip').addEventListener('click', () => {
     const item = learn.queue[learn.qIndex];
-    if (item && !item.passed) {
-      markResult(item, false, 0);
-      saveProgress();
-    }
+    if (!item) return;
+    stopEcho(true);
+    stopOutput(true);
+    if (synth) synth.cancel();
     advancePractice();
+    toast('已跳过本句，不计入错句本');
   });
   byId('practice-next').addEventListener('click', advancePractice);
   byId('practice-close').addEventListener('click', closePractice);
@@ -4854,6 +5082,15 @@ function bindLearnEvents() {
   byId('lib-article-regen').addEventListener('click', () => {
     regenerateArticleKnowledge(learn.article);
   });
+  const viewToggle = byId('lib-view-toggle');
+  if (viewToggle) {
+    viewToggle.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        learn.articleView = btn.dataset.view;
+        renderLibrary();
+      });
+    });
+  }
   byId('rename-close').addEventListener('click', closeRenameArticle);
   byId('rename-cancel').addEventListener('click', closeRenameArticle);
   byId('rename-save').addEventListener('click', saveRenameArticle);

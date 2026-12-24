@@ -102,6 +102,10 @@
         <div id="lib-article-bar" class="lib-article-bar" hidden>
           <label class="lib-article-label" for="lib-article">内容标题</label>
           <select id="lib-article" class="lib-article-select" aria-label="按内容标题选择"></select>
+          <div id="lib-view-toggle" class="lib-view-toggle" hidden>
+            <button class="filter-chip active" data-view="knowledge" type="button">知识点</button>
+            <button class="filter-chip" data-view="sentences" type="button">导入语句</button>
+          </div>
           <button id="lib-article-practice" class="primary-btn small lib-article-practice" type="button" hidden>连续练习本篇</button>
           <button id="lib-article-regen" class="ghost-btn small lib-article-regen" type="button" hidden>重新生成知识点</button>
           <button id="lib-article-rename" class="ghost-btn small lib-article-rename" type="button" hidden>修改标题</button>
@@ -177,7 +181,7 @@
 
         <div class="practice-nav">
           <button id="practice-retry" class="ghost-btn" type="button" hidden>再读一次</button>
-          <button id="practice-skip" class="ghost-btn" type="button" hidden>跳过</button>
+          <button id="practice-skip" class="ghost-btn" type="button" hidden>跳过本句</button>
           <button id="practice-next" class="primary-btn" type="button" hidden>下一句 →</button>
         </div>
       </div>

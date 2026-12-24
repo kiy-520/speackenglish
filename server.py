@@ -184,6 +184,10 @@ def json_text(obj, depth=None):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
 
 
+def json_file_bytes(obj):
+    return (json.dumps(obj, ensure_ascii=False, indent=2) + '\n').encode('utf-8')
+
+
 def write_bytes_atomic(path, data):
     """Write via a unique temp file in the same folder, then swap it into place."""
     directory = os.path.dirname(path) or '.'
@@ -1068,7 +1072,7 @@ def _save_dict_cache_locked(now):
         'entries': entries,
     }
     try:
-        write_bytes_atomic(DICT_CACHE_FILE, json_bytes(payload))
+        write_bytes_atomic(DICT_CACHE_FILE, json_file_bytes(payload))
     except Exception:
         pass
 
@@ -1418,7 +1422,7 @@ class Handler(BaseHTTPRequestHandler):
         if len(text) > MAX_PROGRESS_BYTES:
             self._send_json(413, {'message': 'Progress data too large.'})
             return
-        data = text.encode('utf-8')
+        data = json_file_bytes(body)
         with _PROGRESS_LOCK:
             os.makedirs(DATA_DIR, exist_ok=True)
             try:
@@ -1473,7 +1477,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         with _CUSTOM_LOCK:
             try:
-                write_bytes_atomic(CUSTOM_FILE, text.encode('utf-8'))
+                write_bytes_atomic(CUSTOM_FILE, json_file_bytes(body))
             except OSError:
                 self._send_json(500, {'message': 'Could not save custom phrases.'})
                 return
