@@ -24,6 +24,7 @@ import urllib.request
 import webbrowser
 import zipfile
 from datetime import datetime, timezone
+from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +40,9 @@ MAX_PROGRESS_BYTES = 300000
 MAX_CUSTOM_BYTES = 800000
 MAX_DOCX_BYTES = 15728640
 MAX_PPTX_BYTES = 15728640
+URL_IMPORT_TIMEOUT = 15
+MAX_URL_BYTES = 5 * 1024 * 1024
+MAX_URL_TEXT_CHARS = 400000
 COURSE_MAX_INPUT_CHARS = 12000
 COURSE_MAX_SENTENCES = 12
 REGEN_MAX_SENTENCES = 60
@@ -505,6 +509,225 @@ def extract_pptx_text(data):
             if text and text not in blocks:
                 blocks.append(text)
     return '\n\n'.join(blocks)
+
+
+# ---------- Web page import (URL -> text) ----------
+
+class _ArticleHtmlParser(HTMLParser):
+    SKIP_TAGS = {
+        'script', 'style', 'noscript', 'template', 'svg', 'canvas', 'iframe',
+        'nav', 'aside', 'form', 'button', 'select', 'textarea', 'option',
+    }
+    BLOCK_TAGS = {
+        'p', 'div', 'li', 'ul', 'ol', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        'tr', 'table', 'section', 'article', 'main', 'blockquote', 'pre', 'hr',
+        'figure', 'figcaption', 'dt', 'dd',
+    }
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.title_parts = []
+        self.all_parts = []
+        self.article_parts = []
+        self.main_parts = []
+        self.in_title = False
+        self.skip_depth = 0
+        self.article_depth = 0
+        self.main_depth = 0
+
+    def _is_skipped(self, tag):
+        if tag in self.SKIP_TAGS:
+            return True
+        return tag in ('header', 'footer') and self.article_depth == 0
+
+    def handle_starttag(self, tag, attrs):
+        tag = tag.lower()
+        if tag == 'title':
+            self.in_title = True
+            return
+        if tag == 'br':
+            self._emit('\n')
+            return
+        if self._is_skipped(tag):
+            self.skip_depth += 1
+            return
+        if tag == 'article':
+            self.article_depth += 1
+        elif tag == 'main':
+            self.main_depth += 1
+        if tag in self.BLOCK_TAGS:
+            self._emit('\n')
+
+    def handle_startendtag(self, tag, attrs):
+        if tag.lower() == 'br':
+            self._emit('\n')
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag == 'title':
+            self.in_title = False
+            return
+        if self._is_skipped(tag):
+            if self.skip_depth > 0:
+                self.skip_depth -= 1
+            return
+        if tag == 'article' and self.article_depth > 0:
+            self.article_depth -= 1
+        elif tag == 'main' and self.main_depth > 0:
+            self.main_depth -= 1
+        if tag in self.BLOCK_TAGS:
+            self._emit('\n')
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data)
+        elif self.skip_depth == 0:
+            self._emit(data)
+
+    def _emit(self, text):
+        if not text:
+            return
+        self.all_parts.append(text)
+        if self.article_depth > 0:
+            self.article_parts.append(text)
+        if self.main_depth > 0:
+            self.main_parts.append(text)
+
+
+def _clean_web_lines(parts):
+    raw = ''.join(parts).replace('\xa0', ' ').replace('\u200b', '')
+    lines = []
+    for line in raw.split('\n'):
+        line = re.sub(r'[ \t\r\f\v]+', ' ', line).strip()
+        if line:
+            lines.append(line)
+    return '\n'.join(lines)
+
+
+def _decode_web_bytes(data, content_type):
+    charset = ''
+    m = re.search(r'charset\s*=\s*["\']?([\w.:-]+)', content_type or '', re.I)
+    if m:
+        charset = m.group(1)
+    if not charset:
+        head = data[:8192].decode('ascii', 'ignore')
+        m = re.search(r'<meta[^>]+charset\s*=\s*["\']?([\w.:-]+)', head, re.I)
+        if m:
+            charset = m.group(1)
+    candidates = ([charset] if charset else []) + ['utf-8', 'gb18030']
+    for enc in candidates:
+        try:
+            return data.decode(enc)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return data.decode('utf-8', 'replace')
+
+
+def import_url_article(raw_url):
+    """Fetch a web page or plain-text URL and extract readable text. Returns (status, payload)."""
+    url = raw_url.strip() if isinstance(raw_url, str) else ''
+    if not url:
+        return 400, {'message': '请先输入网址（例如：https://example.com/article）。'}
+    if len(url) > 2048:
+        return 400, {'message': '网址太长了，请检查后重试。'}
+    if '://' not in url:
+        url = 'https://' + url
+    try:
+        parts = urllib.parse.urlsplit(url)
+    except Exception:
+        parts = None
+    if (
+        parts is None
+        or parts.scheme not in ('http', 'https')
+        or not parts.netloc
+        or any(ch.isspace() for ch in url)
+    ):
+        return 400, {'message': '网址格式不正确，请输入以 http:// 或 https:// 开头的网址。'}
+    req = urllib.request.Request(url, method='GET')
+    req.add_header(
+        'User-Agent',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36',
+    )
+    req.add_header('Accept', 'text/html,application/xhtml+xml,text/plain;q=0.9,application/xml;q=0.8,*/*;q=0.5')
+    req.add_header('Accept-Language', 'en-US,en;q=0.9,zh-CN;q=0.8')
+    timeout_msg = '打开网址超时，请检查网络后再试，或改用粘贴文本 / 选择文件。'
+    generic_msg = '打不开这个网址，请检查网址是否正确、网络是否正常，或改用粘贴文本 / 选择文件。'
+    try:
+        resp = urllib.request.urlopen(req, timeout=URL_IMPORT_TIMEOUT)
+    except urllib.error.HTTPError as e:
+        code = getattr(e, 'code', 0)
+        return 502, {'message': '网址打不开（HTTP %s）。请检查网址是否正确，或换一个公开的文章页面。' % code}
+    except urllib.error.URLError as e:
+        reason = getattr(e, 'reason', '')
+        if isinstance(reason, socket.timeout) or 'timed out' in str(reason).lower():
+            return 502, {'message': timeout_msg}
+        return 502, {'message': generic_msg}
+    except (socket.timeout, TimeoutError):
+        return 502, {'message': timeout_msg}
+    except Exception:
+        return 502, {'message': generic_msg}
+    try:
+        with resp:
+            final_url = resp.geturl() or url
+            ctype_raw = resp.headers.get('Content-Type') or ''
+            ctype = ctype_raw.split(';')[0].strip().lower()
+            length_hdr = (resp.headers.get('Content-Length') or '').strip()
+            if length_hdr.isdigit() and int(length_hdr) > MAX_URL_BYTES:
+                return 413, {'message': '网页内容太大（超过 5 MB），请改用粘贴文本或选择文件。'}
+            try:
+                data = resp.read(MAX_URL_BYTES + 1)
+            except (socket.timeout, TimeoutError):
+                return 502, {'message': timeout_msg}
+    except Exception:
+        return 502, {'message': generic_msg}
+    if len(data) > MAX_URL_BYTES:
+        return 413, {'message': '网页内容太大（超过 5 MB），请改用粘贴文本或选择文件。'}
+    ext = os.path.splitext(urllib.parse.urlsplit(final_url).path)[1].lower()
+    if ctype == 'application/pdf' or ext == '.pdf':
+        return 422, {'message': '这个网址是 PDF 文件，请先下载后用「选择文件」导入。'}
+    doc_types = {
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-powerpoint',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+    }
+    if ctype in doc_types or ext in ('.doc', '.docx', '.ppt', '.pptx'):
+        return 422, {'message': '这个网址是文档或 PPT 文件，请先下载后用「选择文件」导入。'}
+    if ctype in ('text/html', 'application/xhtml+xml', 'application/xml', 'text/xml'):
+        is_html = True
+    elif ctype in ('text/plain', 'text/markdown', 'text/x-markdown', ''):
+        is_html = data.lstrip()[:1] == b'<'
+    elif ctype.startswith('text/'):
+        is_html = False
+    else:
+        return 422, {'message': '这个网址不是网页或文本内容，暂时不能直接读取；请改用粘贴文本或选择文件。'}
+    decoded = _decode_web_bytes(data, ctype_raw)
+    if is_html:
+        parser = _ArticleHtmlParser()
+        try:
+            parser.feed(decoded)
+            parser.close()
+        except Exception:
+            pass
+        title = re.sub(r'\s+', ' ', ''.join(parser.title_parts)).strip()[:200]
+        article = _clean_web_lines(parser.article_parts)
+        main = _clean_web_lines(parser.main_parts)
+        everything = _clean_web_lines(parser.all_parts)
+        if len(article) >= 80:
+            text = article
+        elif len(main) >= 80:
+            text = main
+        else:
+            text = everything
+    else:
+        title = ''
+        text = _clean_web_lines([decoded.replace('\r\n', '\n').replace('\r', '\n')])
+    truncated = len(text) > MAX_URL_TEXT_CHARS
+    if truncated:
+        text = text[:MAX_URL_TEXT_CHARS].rstrip()
+    if not text:
+        return 422, {'message': '这个网页里没有读取到可用文字，可能需要登录或正文由脚本加载；请改用粘贴文本或选择文件。'}
+    return 200, {'ok': True, 'text': text, 'title': title, 'url': final_url, 'truncated': truncated}
 
 
 # ---------- Dictionary lookups (Youdao + Bing + Oxford) ----------
@@ -1560,6 +1783,14 @@ class Handler(BaseHTTPRequestHandler):
             return
         self._send_json(200, {'ok': True, 'text': text})
 
+    def _handle_import_url(self):
+        body = self._read_json_body()
+        if body is INVALID_BODY or not isinstance(body, dict):
+            self._send_json(400, {'message': 'Invalid JSON.'})
+            return
+        status, payload = import_url_article(body.get('url'))
+        self._send_json(status, payload)
+
     def _handle_generate_course(self):
         if not API_KEY:
             self._send_json(500, {'code': 'NO_API_KEY', 'message': NO_KEY_MESSAGE})
@@ -2031,6 +2262,9 @@ class Handler(BaseHTTPRequestHandler):
             if method == 'POST' and path == '/api/import-pptx':
                 self._handle_import_pptx()
                 return
+            if method == 'POST' and path == '/api/import-url':
+                self._handle_import_url()
+                return
             if method == 'POST' and path == '/api/generate-course':
                 self._handle_generate_course()
                 return
@@ -2082,6 +2316,9 @@ def open_browser(url):
                     '--no-first-run',
                     '--no-default-browser-check',
                     '--enable-features=' + EDGE_MAC_FEATURES,
+                    # Edge's online voices and speech recognition need direct access to Microsoft;
+                    # macOS system proxies (e.g. Clash Verge) reset those TLS/WebSocket connections.
+                    '--no-proxy-server',
                     url,
                 ],
                 stdout=subprocess.DEVNULL,
@@ -2128,6 +2365,23 @@ def main():
         httpd = ThreadingHTTPServer((host, port), Handler)
         httpd.daemon_threads = True
     except OSError as e:
+        probe_url = 'http://127.0.0.1:%d/' % port
+        already_running = False
+        try:
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(probe_url, timeout=1.5) as resp:
+                already_running = resp.status == 200 and b'app.js' in resp.read(65536)
+        except Exception:
+            already_running = False
+        if already_running:
+            print()
+            print('Speaking practice server is already running at %s' % probe_url)
+            if not args.no_browser:
+                try:
+                    open_browser(probe_url)
+                except Exception:
+                    pass
+            sys.exit(0)
         print()
         print('Cannot start the local server: %s' % e)
         print('Port %d may be in use. Close the other program or change PORT in .env.' % port)

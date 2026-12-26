@@ -13,7 +13,6 @@
       <h1>英语口语练习</h1>
       <nav class="tabs" aria-label="功能切换">
         <button class="tab active" data-tab="today" type="button">今日计划</button>
-        <button class="tab" data-tab="route" type="button">学习路线</button>
         <button class="tab" data-tab="library" type="button">句型库</button>
         <button class="tab" data-tab="chat" type="button">自由对话</button>
       </nav>
@@ -25,14 +24,6 @@
         <div class="stat-card"><span id="stat-today" class="stat-value">0</span><span class="stat-label">今日开口</span></div>
         <div class="stat-card"><span id="stat-learning" class="stat-value">0</span><span class="stat-label">学习中</span></div>
         <div class="stat-card"><span id="stat-mastered" class="stat-value">0</span><span class="stat-label">已掌握</span></div>
-      </div>
-
-      <div id="route-banner" class="route-banner" hidden>
-        <div class="route-banner-text">
-          <span id="route-banner-week" class="route-banner-week"></span>
-          <span id="route-banner-goal" class="route-banner-goal"></span>
-        </div>
-        <button id="route-jump" class="ghost-btn small" type="button">查看学习路线 →</button>
       </div>
 
       <div class="today-body">
@@ -67,27 +58,11 @@
       </div>
     </section>
 
-    <section id="page-route" class="page">
-      <div id="route-hero" class="route-hero"></div>
-      <details class="route-method">
-        <summary>这条路线为什么有效？</summary>
-        <ul>
-          <li><b>高频优先</b>：先学最常用的生存句和万能句式，一句顶十句，马上能用。</li>
-          <li><b>影子跟读</b>：听示范 → 立即跟读 → 按覆盖率即时打分，漏词当场标出，符合刻意练习的「即时反馈」。</li>
-          <li><b>间隔复习</b>：过关的句子按 1 / 3 / 7 / 14 / 30 天自动安排，正好打遗忘曲线的七寸。</li>
-          <li><b>输出驱动</b>：每个阶段配一个真实口语任务，用自由对话把句子说出来，「用得出」才算学会。</li>
-          <li><b>过关再进阶</b>：本周句子全部 ≥75 分再进入下一阶段。不怕慢，就怕断。</li>
-        </ul>
-      </details>
-      <div id="route-list" class="route-list"></div>
-      <p class="route-rhythm">建议节奏：每周 3–5 次、每次约 10 分钟 —— 先清到期复习，再学 3–5 句新句，最后用本周句子聊 2–3 轮。</p>
-    </section>
-
     <section id="page-library" class="page">
       <div class="lib-controls">
         <div class="lib-import">
           <button id="import-open" class="ghost-btn" type="button">＋ 导入英文内容</button>
-          <span class="lib-import-hint">粘贴文本，或选文章 / 课件 / 教学 PPT（txt / md / pdf / docx / pptx）</span>
+          <span class="lib-import-hint">粘贴文本、输入网址，或选文章 / 课件 / 教学 PPT（txt / md / pdf / docx / pptx）</span>
         </div>
         <input id="lib-search" class="lib-search" type="search" placeholder="搜索句子、场景或知识点…" />
         <div id="lib-filters" class="lib-filters">
@@ -202,7 +177,7 @@
       </div>
 
       <div id="import-step1">
-        <p class="import-tip">可以导入一篇英文文章、英语课件或教学 PPT（.txt / .md / .pdf / .docx / .pptx）。先给内容起个标题，AI 会自动提炼本课知识点，并生成配套的语句练习；也可以切到「自己挑句子」手动勾选。</p>
+        <p class="import-tip">可以导入一篇英文文章、英语课件或教学 PPT（.txt / .md / .pdf / .docx / .pptx），也可以直接输入文章网址读取网页正文。先给内容起个标题，AI 会自动提炼本课知识点，并生成配套的语句练习；也可以切到「自己挑句子」手动勾选。</p>
         <label class="import-title-label" for="import-title">标题（必填，可自定义）</label>
         <input id="import-title" class="import-title" type="text" maxlength="80" list="import-title-list" placeholder="给这份内容起个标题，例如：Unit 3 旅游英语课件" autocomplete="off" />
         <datalist id="import-title-list"></datalist>
@@ -216,7 +191,11 @@
             <span><b>自己挑句子</b><small>先拆成句子，再勾选要学的句子</small></span>
           </label>
         </div>
-        <textarea id="import-paste" class="import-paste" placeholder="直接粘贴英文文章、课件文字或 PPT 提纲…（也可以不填，直接在下面选文件）"></textarea>
+        <textarea id="import-paste" class="import-paste" placeholder="直接粘贴英文文章、课件文字或 PPT 提纲…（也可以不填，改用下面的网址或文件）"></textarea>
+        <div class="import-url-row">
+          <input id="import-url" class="import-url" type="url" maxlength="2048" placeholder="或直接输入文章网址，例如：https://www.example.com/article" autocomplete="off" spellcheck="false" />
+          <button id="import-url-btn" class="ghost-btn small" type="button">读取网址</button>
+        </div>
         <div class="import-file-row">
           <label class="ghost-btn small file-label" for="import-file">选择文件（文章 / 课件 / 教学 PPT）</label>
           <input id="import-file" type="file" accept=".txt,.md,.markdown,.pdf,.docx,.pptx,.ppt,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-powerpoint" hidden />

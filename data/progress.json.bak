@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24T15:06:23.445Z",
+  "updatedAt": "2026-12-25T15:41:51.683Z",
   "phrases": {
     "p001": {
       "status": "mastered",
@@ -365,13 +365,13 @@
     },
     "cmxbvwdib-8": {
       "status": "learning",
-      "stage": 1,
-      "attempts": 2,
-      "bestScore": 78,
+      "stage": 2,
+      "attempts": 9,
+      "bestScore": 93,
       "firstSeen": "2026-12-24",
-      "lastReview": "2026-12-24",
-      "nextReview": "2026-12-25",
-      "mistakes": 1
+      "lastReview": "2026-12-25",
+      "nextReview": "2026-12-28",
+      "mistakes": 0
     }
   },
   "days": {
@@ -431,7 +431,12 @@
     "2026-12-24": {
       "learned": 1,
       "reviewed": 5,
-      "spoken": 16
+      "spoken": 17
+    },
+    "2026-12-25": {
+      "learned": 0,
+      "reviewed": 1,
+      "spoken": 6
     }
   },
   "settings": {
@@ -895,69 +900,34 @@
         "phraseId": "p016"
       },
       "high": {
-        "count": 2,
+        "count": 3,
         "near": 0,
-        "miss": 2,
-        "last": "2026-12-24",
+        "miss": 6,
+        "last": "2026-12-25",
         "phraseId": "cmxbvwdib-8"
       },
       "trains": {
-        "count": 2,
+        "count": 5,
         "near": 0,
-        "miss": 2,
-        "last": "2026-12-24",
+        "miss": 7,
+        "last": "2026-12-25",
         "phraseId": "cmxbvwdib-8"
       },
       "skyrocketed": {
-        "count": 2,
+        "count": 7,
         "near": 0,
-        "miss": 2,
-        "last": "2026-12-24",
+        "miss": 8,
+        "last": "2026-12-25",
         "phraseId": "cmxbvwdib-8"
       },
-      "speed": {
+      "mean": {
         "count": 1,
-        "near": 0,
-        "miss": 1,
-        "last": "2026-12-24",
-        "phraseId": "cmxbvwdib-8"
-      },
-      "number": {
-        "count": 1,
-        "near": 0,
-        "miss": 1,
-        "last": "2026-12-24",
-        "phraseId": "cmxbvwdib-8"
-      },
-      "on": {
-        "count": 1,
-        "near": 0,
-        "miss": 1,
-        "last": "2026-12-24",
-        "phraseId": "cmxbvwdib-8"
-      },
-      "the": {
-        "count": 1,
-        "near": 0,
-        "miss": 1,
-        "last": "2026-12-24",
-        "phraseId": "cmxbvwdib-8"
-      },
-      "move": {
-        "count": 1,
-        "near": 0,
-        "miss": 1,
-        "last": "2026-12-24",
-        "phraseId": "cmxbvwdib-8"
-      },
-      "has": {
-        "count": 1,
-        "near": 0,
-        "miss": 1,
-        "last": "2026-12-24",
+        "near": 1,
+        "miss": 3,
+        "last": "2026-12-25",
         "phraseId": "cmxbvwdib-8"
       }
     },
-    "updatedAt": "2026-12-24T15:06:23.444Z"
+    "updatedAt": "2026-12-25T15:41:51.683Z"
   }
 }

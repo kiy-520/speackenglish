@@ -13,7 +13,6 @@ let currentTab = 'today';
 const tabButtons = Array.from(document.querySelectorAll('.tab'));
 const pages = {
   today: document.getElementById('page-today'),
-  route: document.getElementById('page-route'),
   library: document.getElementById('page-library'),
   chat: document.getElementById('page-chat'),
 };
@@ -26,7 +25,6 @@ function showTab(name) {
   Object.keys(pages).forEach((k) => pages[k].classList.toggle('active', k === name));
   if (name === 'chat') resumeChat();
   if (name === 'today') renderToday();
-  if (name === 'route') renderRoute();
   if (name === 'library') renderLibrary();
 }
 
@@ -716,7 +714,6 @@ async function initLearn() {
   });
   renderToday();
   renderLibrary();
-  renderRoute();
 }
 
 async function loadCustom() {
@@ -796,7 +793,6 @@ async function refreshProgressIfIdle() {
     mirrorLocal();
     renderToday();
     renderLibrary();
-    renderRoute();
   } catch (err) {
     /* ignore */
   }
@@ -1064,16 +1060,6 @@ function renderToday() {
   const oneBtn = byId('practice-one');
   oneBtn.disabled = total === 0;
   oneBtn.textContent = total > 0 ? '只练 1 句' : '今天已完成';
-
-  const stages = learn.curriculum.stages;
-  if (stages.length) {
-    const idx = currentStageIndex();
-    const st = stageStats(stages[idx]);
-    byId('route-banner').hidden = false;
-    byId('route-banner-week').textContent = stages[idx].weeks + ' · ' + stages[idx].title;
-    byId('route-banner-goal').textContent =
-      '目标：' + stages[idx].goal + ' · 已过关 ' + st.passed + '/' + st.total + ' 句';
-  }
 }
 
 function renderPhraseList(containerId, entries, emptyText) {
@@ -1099,202 +1085,6 @@ function renderPhraseList(containerId, entries, emptyText) {
     item.appendChild(zh);
     box.appendChild(item);
   });
-}
-
-/* ---------- route page ---------- */
-
-function stageStats(stage) {
-  const today = todayStr();
-  let total = 0;
-  let passed = 0;
-  let mastered = 0;
-  let due = 0;
-  stage.units.forEach((unit) => {
-    unit.phrases.forEach((phrase) => {
-      total += 1;
-      const status = statusOf(phrase.id);
-      if (status !== 'new') passed += 1;
-      if (status === 'mastered') mastered += 1;
-      const st = learn.progress.phrases[phrase.id];
-      if (st && st.nextReview && st.nextReview <= today && (status === 'learning' || status === 'mastered')) {
-        due += 1;
-      }
-    });
-  });
-  return { total, passed, mastered, due };
-}
-
-function currentStageIndex() {
-  const stages = learn.curriculum.stages;
-  for (let i = 0; i < stages.length; i += 1) {
-    const s = stageStats(stages[i]);
-    if (s.passed < s.total) return i;
-  }
-  return stages.length - 1;
-}
-
-function renderRoute() {
-  if (!learn.progress || !learn.curriculum) return;
-  const stages = learn.curriculum.stages;
-  if (!stages.length) return;
-  const idx = currentStageIndex();
-  const stats = stages.map(stageStats);
-  const all = { total: 0, passed: 0, mastered: 0 };
-  stats.forEach((s) => {
-    all.total += s.total;
-    all.passed += s.passed;
-    all.mastered += s.mastered;
-  });
-
-  const hero = byId('route-hero');
-  hero.innerHTML = '';
-  const title = document.createElement('div');
-  title.className = 'route-hero-title';
-  title.textContent = '12 周口语路线';
-  const sub = document.createElement('div');
-  sub.className = 'route-hero-sub';
-  const allDone = stats.every((s) => s.total > 0 && s.passed >= s.total);
-  sub.textContent = allDone
-    ? '全部阶段已过关：用自由对话和导入内容继续巩固和扩展。'
-    : '当前：' + stages[idx].weeks + ' · ' + stages[idx].title + '。建议先把本周的句子练一遍，再做一次阶段口语任务。';
-  const bar = document.createElement('div');
-  bar.className = 'route-bar route-bar-lg';
-  const fill = document.createElement('span');
-  fill.style.width = (all.total ? Math.round((all.passed / all.total) * 100) : 0) + '%';
-  bar.appendChild(fill);
-  const meta = document.createElement('div');
-  meta.className = 'route-hero-meta';
-  meta.textContent = '全路线已过关 ' + all.passed + ' / ' + all.total + ' 句 · 已掌握 ' + all.mastered + ' 句';
-  hero.appendChild(title);
-  hero.appendChild(sub);
-  hero.appendChild(bar);
-  hero.appendChild(meta);
-
-  const list = byId('route-list');
-  list.innerHTML = '';
-  stages.forEach((stage, i) => {
-    list.appendChild(buildRouteStage(stage, i, idx, stats[i]));
-  });
-}
-
-function buildRouteStage(stage, index, currentIdx, stats) {
-  const card = document.createElement('div');
-  card.className = 'route-stage';
-  const isDone = stats.total > 0 && stats.passed >= stats.total;
-  if (index === currentIdx && !isDone) card.classList.add('current');
-  if (isDone) card.classList.add('done');
-
-  const head = document.createElement('div');
-  head.className = 'route-stage-head';
-  const headLeft = document.createElement('div');
-  const weeks = document.createElement('div');
-  weeks.className = 'route-weeks';
-  weeks.textContent = stage.weeks;
-  const title = document.createElement('h3');
-  title.className = 'route-stage-title';
-  title.textContent = stage.title;
-  headLeft.appendChild(weeks);
-  headLeft.appendChild(title);
-  const status = document.createElement('span');
-  status.className = 'route-status ' + (isDone ? 'done' : index === currentIdx ? 'current' : 'upcoming');
-  status.textContent = isDone ? '已完成' : index === currentIdx ? '进行中' : '未开始';
-  head.appendChild(headLeft);
-  head.appendChild(status);
-  card.appendChild(head);
-
-  const goal = document.createElement('p');
-  goal.className = 'route-goal';
-  goal.textContent = '目标：' + stage.goal;
-  card.appendChild(goal);
-
-  const bar = document.createElement('div');
-  bar.className = 'route-bar';
-  const fill = document.createElement('span');
-  fill.style.width = (stats.total ? Math.round((stats.passed / stats.total) * 100) : 0) + '%';
-  bar.appendChild(fill);
-  card.appendChild(bar);
-
-  const meta = document.createElement('div');
-  meta.className = 'route-stage-meta';
-  meta.textContent =
-    '已过关 ' + stats.passed + '/' + stats.total + ' 句 · 已掌握 ' + stats.mastered +
-    (stats.due ? ' · 今天到期 ' + stats.due + ' 句' : '');
-  card.appendChild(meta);
-
-  const units = document.createElement('div');
-  units.className = 'route-units';
-  stage.units.forEach((unit) => {
-    const ustat = stageStats({ units: [unit] });
-    const chip = document.createElement('span');
-    chip.className = 'route-unit' + (ustat.total > 0 && ustat.passed >= ustat.total ? ' done' : '');
-    chip.textContent = unit.title + ' ' + ustat.passed + '/' + ustat.total;
-    units.appendChild(chip);
-  });
-  card.appendChild(units);
-
-  if (stage.task) {
-    const task = document.createElement('p');
-    task.className = 'route-task';
-    task.textContent = '口语任务：' + stage.task;
-    card.appendChild(task);
-  }
-
-  const actions = document.createElement('div');
-  actions.className = 'route-actions';
-  const practiceBtn = document.createElement('button');
-  practiceBtn.type = 'button';
-  practiceBtn.className = 'primary-btn small route-practice';
-  practiceBtn.dataset.stage = stage.id;
-  practiceBtn.textContent = '练这个阶段';
-  actions.appendChild(practiceBtn);
-  if (stage.chatPrompt) {
-    const chatBtn = document.createElement('button');
-    chatBtn.type = 'button';
-    chatBtn.className = 'ghost-btn small route-chat';
-    chatBtn.dataset.stage = stage.id;
-    chatBtn.textContent = '开始口语任务';
-    actions.appendChild(chatBtn);
-  }
-  card.appendChild(actions);
-  return card;
-}
-
-function startStagePractice(stageId) {
-  const stage = learn.curriculum.stages.find((s) => s.id === stageId);
-  if (!stage) return;
-  const today = todayStr();
-  const due = [];
-  const fresh = [];
-  stage.units.forEach((unit) => {
-    unit.phrases.forEach((phrase) => {
-      const entry = { phrase, stage, unit };
-      const status = statusOf(phrase.id);
-      const st = learn.progress.phrases[phrase.id];
-      if (st && st.nextReview && st.nextReview <= today && (status === 'learning' || status === 'mastered')) {
-        due.push(buildQueueItem(entry, 'review'));
-      } else if (status === 'new') {
-        fresh.push(buildQueueItem(entry, 'learn'));
-      }
-    });
-  });
-  const queue = due.slice(0, 12).concat(fresh);
-  if (!queue.length) {
-    toast('这个阶段今天没有要练的句子：都过关了，等复习到期再来');
-    return;
-  }
-  learn.queue = queue;
-  openPractice();
-}
-
-function openStageChat(stageId) {
-  const stage = learn.curriculum.stages.find((s) => s.id === stageId);
-  if (!stage || !stage.chatPrompt) return;
-  if (ui.busy) {
-    toast('AI 正在回复，等这一轮结束再开始任务');
-    return;
-  }
-  showTab('chat');
-  sendTurn(stage.chatPrompt);
 }
 
 /* ---------- practice session ---------- */
@@ -1607,6 +1397,8 @@ function playStandardAudio(text, opts = {}) {
   }
 }
 
+let speakTextToken = 0;
+
 function speakText(text, opts = {}) {
   if (!synth || !text) {
     if (opts.onend) opts.onend();
@@ -1615,35 +1407,69 @@ function speakText(text, opts = {}) {
   stopStandardAudio();
   synth.cancel();
   try { synth.resume(); } catch (err) { /* ignore */ }
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
-  u.rate = opts.rate || learn.rate || 1;
-  const v = voice || pickVoice();
-  if (v) u.voice = v;
+  const token = ++speakTextToken;
+  const rate = opts.rate || learn.rate || 1;
   let retried = false;
-  u.onerror = (event) => {
-    const err = event && event.error;
-    const local = !retried && isOnlineVoice(u.voice) && err !== 'interrupted' && err !== 'canceled'
-      ? pickLocalVoice()
-      : null;
-    if (!local) {
-      if (opts.onend) opts.onend(event);
-      return;
-    }
-    retried = true;
-    const retry = new SpeechSynthesisUtterance(text);
-    retry.lang = 'en-US';
-    retry.rate = u.rate;
-    retry.voice = local;
-    if (opts.onend) retry.onend = opts.onend;
-    try {
-      synth.speak(retry);
-    } catch (err2) {
-      if (opts.onend) opts.onend(err2);
+  let active = null;
+  let watchdog = null;
+  const clearWatchdog = () => {
+    if (watchdog) {
+      clearTimeout(watchdog);
+      watchdog = null;
     }
   };
-  if (opts.onend) u.onend = opts.onend;
-  synth.speak(u);
+  const done = (event) => {
+    clearWatchdog();
+    if (opts.onend) opts.onend(event);
+  };
+  const retryLocal = (u) => {
+    if (retried) return false;
+    const local = isOnlineVoice(u.voice) ? pickLocalVoice() : null;
+    if (!local) return false;
+    retried = true;
+    clearWatchdog();
+    speakWith(local);
+    return true;
+  };
+  const speakWith = (v) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = rate;
+    if (v) u.voice = v;
+    active = u;
+    let started = false;
+    u.onstart = () => {
+      started = true;
+      clearWatchdog();
+    };
+    u.onend = () => {
+      if (active === u) done();
+    };
+    u.onerror = (event) => {
+      if (active !== u) return;
+      const err = event && event.error;
+      if (err !== 'interrupted' && err !== 'canceled' && retryLocal(u)) return;
+      done(event);
+    };
+    synth.speak(u);
+    if (isOnlineVoice(u.voice) && !retried) {
+      clearWatchdog();
+      // Online voices can sit silent ~10 s before reporting synthesis-failed; fall back to a local voice.
+      // Cold starts take ~2-4 s, so wait 6 s before giving up on an online voice.
+      watchdog = setTimeout(() => {
+        watchdog = null;
+        if (token !== speakTextToken || active !== u || started || retried) return;
+        if (!synth.speaking && !synth.pending) {
+          active = null;
+          return;
+        }
+        active = null;
+        try { synth.cancel(); } catch (err) { /* ignore */ }
+        if (!retryLocal(u)) done();
+      }, 6000);
+    }
+  };
+  speakWith(voice || pickVoice());
 }
 
 /* ---------- double-click word lookup ---------- */
@@ -3560,7 +3386,6 @@ function closePractice() {
   if (synth) synth.cancel();
   renderToday();
   renderLibrary();
-  renderRoute();
 }
 
 /* ---------- knowledge ---------- */
@@ -4006,7 +3831,6 @@ async function togglePhraseSkipped(id) {
   }
   renderLibrary();
   renderToday();
-  renderRoute();
 }
 
 /* ---------- document import ---------- */
@@ -4043,6 +3867,9 @@ function openImport() {
   byId('import-msg2').textContent = '';
   byId('import-msg2').className = 'import-msg';
   byId('import-file').value = '';
+  byId('import-url').value = '';
+  byId('import-url-btn').disabled = false;
+  byId('import-url-btn').textContent = '读取网址';
   byId('import-use-ai').checked = true;
   byId('import-generate').disabled = false;
   byId('import-extract').disabled = false;
@@ -4158,7 +3985,74 @@ function setImportBusy(busy) {
   byId('import-extract').disabled = busy;
   byId('import-generate').disabled = busy;
   byId('import-back').disabled = busy;
+  byId('import-url-btn').disabled = busy;
+  byId('import-url').disabled = busy;
   if (!busy) applyImportMode();
+}
+
+function clearUrlImport() {
+  if (importState.fileName && importState.fileName.indexOf('网址：') === 0) {
+    importState.fileName = '';
+    importState.fileText = '';
+    byId('import-filename').textContent = '';
+  }
+}
+
+async function handleImportUrl() {
+  if (importState.busy) return;
+  const raw = byId('import-url').value.trim();
+  if (!raw) {
+    setImportMsg('import-msg', '请先输入网址（例如：https://example.com/article）。', true);
+    byId('import-url').focus();
+    return;
+  }
+  clearUrlImport();
+  const btn = byId('import-url-btn');
+  const extractBtn = byId('import-extract');
+  const generateBtn = byId('import-generate');
+  btn.disabled = true;
+  extractBtn.disabled = true;
+  generateBtn.disabled = true;
+  btn.textContent = '读取中…';
+  setImportMsg('import-msg', '正在读取网址内容…');
+  try {
+    const res = await fetch('/api/import-url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: raw }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || 'HTTP ' + res.status);
+    const text = String(data.text || '');
+    if (!text.trim()) throw new Error('这个网页里没有读取到可用文字，请改用粘贴文本或选择文件。');
+    let host = '';
+    try {
+      host = new URL(data.url || raw).hostname.replace(/^www\./, '');
+    } catch (err) {
+      host = '网页';
+    }
+    if (!host) host = '网页';
+    importState.fileName = '网址：' + host;
+    importState.fileText = text;
+    byId('import-file').value = '';
+    const titleInput = byId('import-title');
+    if (!titleInput.value.trim()) {
+      titleInput.value = (normalizeArticleTitle(data.title || '').slice(0, 80)) || host;
+    }
+    byId('import-filename').textContent = '已读取 ' + host + '（约 ' + text.length + ' 字）';
+    const action = importState.mode === 'pick' ? '提取句子' : 'AI 生成知识点和语句练习';
+    setImportMsg(
+      'import-msg',
+      '已读取网址正文' + (data.truncated ? '（内容较长，已截取前面部分）' : '') + '，点「' + action + '」继续。'
+    );
+  } catch (err) {
+    setImportMsg('import-msg', '读取失败：' + err.message, true);
+  } finally {
+    btn.disabled = importState.busy;
+    btn.textContent = '读取网址';
+    extractBtn.disabled = importState.busy;
+    generateBtn.disabled = importState.busy;
+  }
 }
 
 function readImportInput() {
@@ -4176,9 +4070,9 @@ function readImportInput() {
   }
   setImportMsg(
     'import-msg',
-    importState.fileName
-      ? '文件内容还没有读取成功，请换一个文件，或把文字粘贴到上面的输入框里。'
-      : '请先选择文件（文章 / 课件 / 教学 PPT）或粘贴英文内容。',
+    importState.fileName && importState.fileName.indexOf('网址：') !== 0
+      ? '文件内容还没有读取成功，请换一个文件，或把文字粘贴到上面的输入框里 / 换成网址读取。'
+      : '请先粘贴英文内容、输入网址并点「读取网址」，或选择文件（文章 / 课件 / 教学 PPT）。',
     true
   );
   return null;
@@ -5121,9 +5015,21 @@ function bindLearnEvents() {
       if (!importState.busy) setImportMsg('import-msg', '');
     });
   });
+  byId('import-url-btn').addEventListener('click', handleImportUrl);
+  byId('import-url').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleImportUrl();
+    }
+  });
+  byId('import-url').addEventListener('input', () => {
+    clearUrlImport();
+    if (!importState.busy) setImportMsg('import-msg', '');
+  });
   byId('import-file').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
+    byId('import-url').value = '';
     importState.fileName = file.name;
     importState.fileText = '';
     byId('import-filename').textContent = file.name;
@@ -5146,16 +5052,6 @@ function bindLearnEvents() {
     byId('import-step1').hidden = false;
   });
   byId('import-generate').addEventListener('click', handleGenerate);
-  byId('route-jump').addEventListener('click', () => showTab('route'));
-  byId('route-list').addEventListener('click', (e) => {
-    const practiceBtn = e.target.closest('.route-practice');
-    if (practiceBtn) {
-      startStagePractice(practiceBtn.dataset.stage);
-      return;
-    }
-    const chatBtn = e.target.closest('.route-chat');
-    if (chatBtn) openStageChat(chatBtn.dataset.stage);
-  });
 }
 
 /* ================= boot ================= */
