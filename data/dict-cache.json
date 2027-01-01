@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-26T14:52:03.215499+00:00",
+  "updatedAt": "2026-12-30T13:12:07.669928+00:00",
   "entries": {
     "could": {
       "at": "2026-12-22T15:02:58.517450+00:00",
@@ -116763,6 +116763,535 @@
             "id": "oxford",
             "ok": false,
             "error": "unavailable"
+          }
+        ]
+      }
+    },
+    "season": {
+      "at": "2026-12-30T13:11:09.253847+00:00",
+      "ttl": 360,
+      "data": {
+        "word": "season",
+        "sources": [
+          {
+            "id": "youdao",
+            "ok": true,
+            "word": "season",
+            "phonetic": "美 [ˈsiːzn]  英 [ˈsiːzn]",
+            "phonetic_us": "ˈsiːzn",
+            "phonetic_uk": "ˈsiːzn",
+            "pos": "",
+            "quick": [],
+            "defs": [
+              {
+                "pos": "n.",
+                "zh": "季节；（某种特殊气候的）季；（某种活动或事件发生的）时期；体育赛季；（水果、蔬菜等的）当令期，上市期；度假旺季，法定假期；（一年中时装、发型等的）流行期；（一系列新的电视剧、戏剧等的）播出期，上映期；发情期；（英国上流社会的）社交活动时节（the season）；适当的时机；某时，一段时间"
+              },
+              {
+                "pos": "v.",
+                "zh": "加调料，给……调味；给……增添趣味；使（木材）风干，晒干（木材）；变干燥"
+              }
+            ],
+            "en_defs": [
+              {
+                "pos": "n.",
+                "text": "a period of the year marked by special events or activities in some field"
+              },
+              {
+                "pos": "n.",
+                "text": "one of the natural periods into which the year is divided by the equinoxes and solstices or atmospheric conditions"
+              },
+              {
+                "pos": "n.",
+                "text": "a recurrent time marked by major holidays"
+              },
+              {
+                "pos": "v.",
+                "text": "lend flavor to"
+              }
+            ],
+            "examples": [
+              {
+                "en": "He has improved his ranking this season from 67th to 30th.",
+                "zh": "本赛季他将自己的排名从第67位提高到了第30位。"
+              },
+              {
+                "en": "The team won their last four games, ending the season with a bang.",
+                "zh": "该队赢了最后四场比赛，给本赛季画了一个亮丽的句号。"
+              },
+              {
+                "en": "The season ended with a flourish for Owen, when he scored in the final minute of the match.",
+                "zh": "欧文以一个惊人之举结束了这个赛季：他在比赛最后一分钟进了球。"
+              }
+            ],
+            "phrases": [
+              {
+                "phrase": "in season",
+                "zh": "应时的；当令"
+              },
+              {
+                "phrase": "rainy season",
+                "zh": "雨季"
+              },
+              {
+                "phrase": "flood season",
+                "zh": "汛期，洪水期；洪水季节"
+              },
+              {
+                "phrase": "christmas season",
+                "zh": "圣诞节节日"
+              },
+              {
+                "phrase": "out of season",
+                "zh": "过时；不合时宜；失去时机"
+              },
+              {
+                "phrase": "growing season",
+                "zh": "生长期，生育期；生长季节"
+              }
+            ],
+            "synonyms": [
+              {
+                "pos": "n.",
+                "words": [
+                  "period",
+                  "day",
+                  "page"
+                ],
+                "tran": "[天]季节；时期"
+              },
+              {
+                "pos": "vt.",
+                "words": [
+                  "adapt",
+                  "condition",
+                  "suit"
+                ],
+                "tran": "使适应；给…调味"
+              }
+            ],
+            "forms": [
+              {
+                "name": "复数",
+                "value": "seasons"
+              },
+              {
+                "name": "第三人称单数",
+                "value": "seasons"
+              },
+              {
+                "name": "现在分词",
+                "value": "seasoning"
+              },
+              {
+                "name": "过去式",
+                "value": "seasoned"
+              },
+              {
+                "name": "过去分词",
+                "value": "seasoned"
+              }
+            ],
+            "derivatives": [
+              {
+                "pos": "adj.",
+                "words": [
+                  {
+                    "word": "seasonal",
+                    "zh": "季节的；周期性的；依照季节的"
+                  },
+                  {
+                    "word": "seasoned",
+                    "zh": "经验丰富的；老练的；调过味的"
+                  },
+                  {
+                    "word": "seasonable",
+                    "zh": "应时的；合时的；适合于季节的"
+                  }
+                ]
+              },
+              {
+                "pos": "adv.",
+                "words": [
+                  {
+                    "word": "seasonably",
+                    "zh": "合时令地；应时地"
+                  },
+                  {
+                    "word": "seasonally",
+                    "zh": "季节性地；周期性地"
+                  }
+                ]
+              },
+              {
+                "pos": "n.",
+                "words": [
+                  {
+                    "word": "seasoning",
+                    "zh": "调味品；佐料；风干；增添趣味的东西"
+                  },
+                  {
+                    "word": "seasonableness",
+                    "zh": "合时宜；合季节"
+                  },
+                  {
+                    "word": "seasoner",
+                    "zh": "调味品；调味的人；使用调味物的人"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bing",
+            "ok": true,
+            "word": "season",
+            "phonetic": "美 [ˈsiz(ə)n]  英国 [ˈsiːz(ə)n]",
+            "pos": "n.",
+            "quick": [
+              {
+                "pos": "n.",
+                "text": "季节；旺季；雨季；（一部戏剧在一地的）演出期"
+              },
+              {
+                "pos": "v.",
+                "text": "加调料调味；加作料"
+              },
+              {
+                "pos": "网络",
+                "text": "赛季；时节；四季"
+              }
+            ],
+            "defs": [
+              {
+                "zh": "季；季节",
+                "en": "any of the four main periods of the year: spring, summer, autumn/fall and winter"
+              },
+              {
+                "zh": "（热带地区的）旱季，雨季",
+                "en": "a period of the year in tropical countries when it is either very dry or it rains a lot"
+              },
+              {
+                "zh": "（一年中开展某项活动的）季节，旺季",
+                "en": "a period of time during a year when a particular activity happens or is done"
+              },
+              {
+                "zh": "（一部戏剧在一地的）演出期，上演期；（一系列的戏剧、电影或电视节目的）会演，荟萃",
+                "en": "a period of time in which a play is shown in one place; a series of plays, films/movies or television programmes"
+              },
+              {
+                "zh": "（一年中时装、发型等的）流行期",
+                "en": "a period of time during one year when a particular style of clothes, hair, etc. is popular and fashionable"
+              }
+            ],
+            "examples": [
+              {
+                "en": "the changing seasons",
+                "zh": "四时更迭"
+              },
+              {
+                "en": "the cricket/hunting/shooting, etc. season",
+                "zh": "板球赛季、狩猎季节等"
+              },
+              {
+                "en": "He scored his first goal of the season on Saturday.",
+                "zh": "他在星期六的比赛中攻进了他在本赛季的第一个球。"
+              },
+              {
+                "en": "The female changes colour during the breeding season .",
+                "zh": "在繁殖季节，雌性改变身上的颜色。"
+              }
+            ]
+          },
+          {
+            "id": "oxford",
+            "ok": true,
+            "word": "season",
+            "phonetic": "/ˈsiːzn/",
+            "pos": "noun",
+            "defs": [
+              {
+                "en": "any of the four main periods of the year: spring, summer, autumn and winter"
+              },
+              {
+                "en": "a period of the year in tropical countries when it is either very dry or it rains a lot"
+              },
+              {
+                "en": "a period of time during a year when a particular activity happens or is done"
+              }
+            ],
+            "examples": [
+              {
+                "en": "the changing seasons",
+                "zh": ""
+              },
+              {
+                "en": "Autumn is my favourite season.",
+                "zh": ""
+              },
+              {
+                "en": "In this climate there are no real changes of temperature, just a wet and a dry season.",
+                "zh": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "visitors": {
+      "at": "2026-12-30T13:11:20.140101+00:00",
+      "ttl": 10,
+      "data": {
+        "word": "visitors",
+        "sources": [
+          {
+            "id": "youdao",
+            "ok": true,
+            "word": "visitors",
+            "phonetic": "美 [ˈvɪzɪtər]  英 [ˈvɪzɪtəz]",
+            "phonetic_us": "ˈvɪzɪtər",
+            "phonetic_uk": "ˈvɪzɪtəz",
+            "pos": "",
+            "quick": [],
+            "defs": [
+              {
+                "pos": "n.",
+                "zh": "访问者，游客，访客（visitor 的复数）"
+              }
+            ],
+            "en_defs": [
+              {
+                "pos": "n.",
+                "text": "someone who visits"
+              }
+            ],
+            "examples": [
+              {
+                "en": "She makes cakes for the delectation of visitors.",
+                "zh": "她做了蛋糕以飨访客。"
+              },
+              {
+                "en": "The exhibition has attracted thousands of visitors.",
+                "zh": "展览吸引了成千上万的参观者。"
+              },
+              {
+                "en": "The theme park attracts 2.5 million visitors a year.",
+                "zh": "这个主题乐园每年吸引250万游客。"
+              }
+            ],
+            "phrases": [
+              {
+                "phrase": "no visitors",
+                "zh": "游人止步，谢绝参观"
+              }
+            ],
+            "synonyms": [
+              {
+                "pos": "n.",
+                "words": [
+                  "fetcher",
+                  "sightseer"
+                ],
+                "tran": "访问者，游客（visitor 复数）"
+              }
+            ],
+            "forms": [],
+            "derivatives": []
+          },
+          {
+            "id": "bing",
+            "ok": true,
+            "word": "visitor",
+            "phonetic": "美 [ˈvɪzɪtər]  英国 [ˈvɪzɪtə(r)]",
+            "pos": "n.",
+            "quick": [
+              {
+                "pos": "n.",
+                "text": "游客；访问者；留住客；巡视员"
+              },
+              {
+                "pos": "网络",
+                "text": "访客；参观者；来访者"
+              }
+            ],
+            "defs": [],
+            "examples": []
+          },
+          {
+            "id": "oxford",
+            "ok": false,
+            "error": "unavailable"
+          }
+        ]
+      }
+    },
+    "huge": {
+      "at": "2026-12-30T13:12:07.669928+00:00",
+      "ttl": 360,
+      "data": {
+        "word": "huge",
+        "sources": [
+          {
+            "id": "youdao",
+            "ok": true,
+            "word": "huge",
+            "phonetic": "美 [hjuːdʒ]  英 [hjuːdʒ]",
+            "phonetic_us": "hjuːdʒ",
+            "phonetic_uk": "hjuːdʒ",
+            "pos": "",
+            "quick": [],
+            "defs": [
+              {
+                "pos": "adj.",
+                "zh": "庞大的，极大的；很受欢迎的，著名的"
+              },
+              {
+                "pos": "",
+                "zh": "【名】 （Huge）（英）休奇（人名）"
+              }
+            ],
+            "en_defs": [
+              {
+                "pos": "adj.",
+                "text": "unusually great in size or amount or degree or especially extent or scope"
+              }
+            ],
+            "examples": [
+              {
+                "en": "We threw a huge birthday party.",
+                "zh": "我们举办了一次盛大的生日派对。"
+              },
+              {
+                "en": "The band has a huge following in Italy.",
+                "zh": "这个乐队在意大利有一大批热心的追随者。"
+              },
+              {
+                "en": "The road went in a huge loop around the lake.",
+                "zh": "那条路环湖绕了一个大圈。"
+              }
+            ],
+            "phrases": [
+              {
+                "phrase": "huge amounts of",
+                "zh": "大量的"
+              },
+              {
+                "phrase": "huge system",
+                "zh": "巨系统"
+              },
+              {
+                "phrase": "sudden huge profits",
+                "zh": "暴利"
+              }
+            ],
+            "synonyms": [
+              {
+                "pos": "adj.",
+                "words": [
+                  "enormous",
+                  "tremendous",
+                  "massive",
+                  "macro",
+                  "vast"
+                ],
+                "tran": "巨大的；庞大的；无限的"
+              }
+            ],
+            "forms": [
+              {
+                "name": "比较级",
+                "value": "huger"
+              },
+              {
+                "name": "最高级",
+                "value": "hugest"
+              }
+            ],
+            "derivatives": [
+              {
+                "pos": "adv.",
+                "words": [
+                  {
+                    "word": "hugely",
+                    "zh": "巨大地；非常地"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "bing",
+            "ok": true,
+            "word": "huge",
+            "phonetic": "美 [hjudʒ]  英国 [hjuːdʒ]",
+            "pos": "adj.",
+            "quick": [
+              {
+                "pos": "adj.",
+                "text": "巨大的；极多的；程度高的；非常成功的"
+              },
+              {
+                "pos": "网络",
+                "text": "庞大的；极大的；无限的"
+              }
+            ],
+            "defs": [
+              {
+                "zh": "巨大的；极多的；程度高的",
+                "en": "extremely large in size or amount; great in degree"
+              },
+              {
+                "zh": "非常成功的；走红的",
+                "en": "very successful"
+              }
+            ],
+            "examples": [
+              {
+                "en": "a huge crowd",
+                "zh": "庞大的人群"
+              },
+              {
+                "en": "He gazed up at her with huge brown eyes.",
+                "zh": "他睁着棕色的大眼睛盯着她。"
+              },
+              {
+                "en": "huge debts",
+                "zh": "巨债"
+              },
+              {
+                "en": "huge amounts of data",
+                "zh": "超大量的数据"
+              }
+            ]
+          },
+          {
+            "id": "oxford",
+            "ok": true,
+            "word": "huge",
+            "phonetic": "/hjuːdʒ/",
+            "pos": "adjective",
+            "defs": [
+              {
+                "en": "extremely large in size or amount; great in degree"
+              },
+              {
+                "en": "very successful"
+              }
+            ],
+            "examples": [
+              {
+                "en": "The sums of money involved are potentially huge.",
+                "zh": ""
+              },
+              {
+                "en": "A huge crowd had gathered in the square.",
+                "zh": ""
+              },
+              {
+                "en": "Huge amounts of data were lost.",
+                "zh": ""
+              }
+            ]
           }
         ]
       }
